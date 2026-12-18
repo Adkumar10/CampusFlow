@@ -794,3 +794,160 @@ body.light .progress-panel:hover {
     animation: none !important;
   }
 }
+
+/* =====================================================
+   CAMPUSFLOW — RESTORE THE ORIGINAL VIVID FUTURISTIC LOOK
+   Workspace visual enhancement
+===================================================== */
+
+/* 1. Richer, deeper background */
+body:not(.light) {
+  background-color: #030611 !important;
+  background-image:
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(99, 102, 241, 0.28),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 88% 78%,
+      rgba(14, 165, 233, 0.22),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(126, 34, 206, 0.09),
+      transparent 60%
+    ),
+    linear-gradient(135deg, #030611 0%, #080d20 48%, #040817 100%) !important;
+  background-attachment: fixed;
+}
+
+/* 2. Make animated particles clearly visible */
+#cyber-canvas {
+  opacity: 0.92 !important;
+}
+
+/* 3. Restore stronger ambient background lighting */
+body:not(.light)::before {
+  opacity: 1 !important;
+  background:
+    radial-gradient(
+      ellipse at 12% 8%,
+      rgba(99, 102, 241, 0.24),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 88% 78%,
+      rgba(14, 165, 233, 0.2),
+      transparent 44%
+    );
+}
+
+/* 4. Remove the unwanted box around the welcome heading */
+body:not(.light) .greeting {
+  position: relative;
+  isolation: auto;
+  overflow: visible;
+  padding: 0 !important;
+  margin: 28px 0 24px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove the decorative glow attached to the old greeting box */
+body:not(.light) .greeting::before {
+  display: none !important;
+}
+
+/* 5. Restore vivid animated gradient text */
+body:not(.light) .greeting h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.2;
+
+  background: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #a5b4fc 25%,
+    #38bdf8 50%,
+    #e879f9 75%,
+    #ffffff 100%
+  ) !important;
+
+  background-size: 300% auto !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+
+  text-shadow: 0 0 28px rgba(56, 189, 248, 0.12);
+  animation: titleHoloShine 4s linear infinite !important;
+}
+
+/* 6. Brighter supporting greeting text */
+body:not(.light) .greeting p {
+  color: #b8c5e4 !important;
+}
+
+/* 7. Stronger contrast and richer glass panels */
+body:not(.light) .panel {
+  background: linear-gradient(
+    145deg,
+    rgba(19, 28, 57, 0.94),
+    rgba(8, 15, 34, 0.94)
+  ) !important;
+  border-color: rgba(129, 140, 248, 0.3);
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.32),
+    0 0 22px rgba(99, 102, 241, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+/* 8. Stronger stat card colours */
+body:not(.light) .stat-card {
+  background: linear-gradient(
+    145deg,
+    rgba(27, 36, 72, 0.97),
+    rgba(9, 17, 38, 0.97)
+  ) !important;
+  border-color: rgba(139, 130, 255, 0.3);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* 9. More vibrant interactive highlights */
+body:not(.light) .stat-card:hover,
+body:not(.light) .panel:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow:
+    0 22px 55px rgba(0, 0, 0, 0.38),
+    0 0 28px rgba(56, 189, 248, 0.14),
+    0 0 42px rgba(139, 130, 255, 0.08);
+}
+
+/* 10. Restore stronger colour in progress indicators */
+body:not(.light) .progress-fill {
+  filter: saturate(1.35) brightness(1.12);
+  box-shadow:
+    0 0 14px rgba(99, 85, 255, 0.75),
+    0 0 26px rgba(56, 189, 248, 0.3);
+}
+
+/* 11. More vivid heading and important values */
+body:not(.light) .panel-heading h3,
+body:not(.light) .quick-section h3 {
+  color: #f1f5ff;
+  text-shadow: 0 0 16px rgba(139, 130, 255, 0.12);
+}
+
+body:not(.light) .stat-card h2 {
+  color: #ffffff !important;
+  text-shadow:
+    0 0 16px rgba(56, 189, 248, 0.3),
+    0 0 30px rgba(139, 130, 255, 0.14);
+}
