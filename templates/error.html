@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ code }} · {{ title }} | CampusFlow</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="{{ url_for('home') }}">CampusFlow<span>.</span></a>
+      <button id="themeToggle" class="theme-button" aria-label="Toggle Theme">☀ / ☾</button>
+    </header>
+
+    <main class="setup-container" style="text-align: center;">
+      <div class="tag">ERROR {{ code }}</div>
+      <h1 style="margin-top: 18px;">{{ title }}</h1>
+      <p>{{ message }}</p>
+      <a href="{{ url_for('home') }}" class="primary-button">Return to CampusFlow</a>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/auth_hud.js') }}"></script>
+  </body>
+</html>

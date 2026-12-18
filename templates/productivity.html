@@ -1,0 +1,211 @@
+{% extends "base_app.html" %}
+
+{% block title %}Productivity &amp; Focus | CampusFlow{% endblock %}
+{% block page_label %}TASKS &amp; POMODORO FOCUS{% endblock %}
+{% block page_heading %}Productivity Manager{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>📋</span>
+      <p>Pending Tasks</p>
+      <h2 data-count="{{ pending_count }}">{{ pending_count }}</h2>
+      <small>{{ total_tasks }} total tasks</small>
+    </div>
+
+    <div class="stat-card">
+      <span>✓</span>
+      <p>Completed Tasks</p>
+      <h2 id="completedTasksCount" data-count="{{ '%02d'|format(completed_count) }}">{{ "%02d"|format(completed_count) }}</h2>
+      <small>Checked off</small>
+    </div>
+
+    <div class="stat-card">
+      <span>⚡</span>
+      <p>Study Hours (Week)</p>
+      <h2 data-count="{{ week_hours }}">{{ week_hours }}</h2>
+      <small>Synced with dashboard</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🔥</span>
+      <p>All-Time Focus</p>
+      <h2>{{ total_hours }} hrs</h2>
+      <small>{{ sessions|length }} recent sessions</small>
+    </div>
+  </section>
+
+  <section class="module-grid-2">
+    <!-- POMODORO FOCUS TIMER -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Focus Pomodoro Timer</h3>
+        <span>Logs directly to Study Hours</span>
+      </div>
+
+      <div class="pomodoro-box" id="pomodoroBox" data-csrf="{{ csrf_token() }}">
+        <div class="filter-pills" style="justify-content:center; margin-bottom:10px;">
+          <button type="button" class="filter-pill active" data-pomo-mins="25">25 min Pomodoro</button>
+          <button type="button" class="filter-pill" data-pomo-mins="50">50 min Deep Work</button>
+          <button type="button" class="filter-pill" data-pomo-mins="15">15 min Sprint</button>
+        </div>
+
+        <div class="pomodoro-time" id="pomodoroDisplay">25:00</div>
+
+        <div style="max-width:300px; margin:0 auto 14px;" class="inline-form">
+          <input
+            id="pomoSubjectInput"
+            list="courseSuggestions"
+            placeholder="Focus topic (e.g. Algorithms)"
+            style="width:100%; text-align:center;"
+          />
+          <datalist id="courseSuggestions">
+            {% for cname in course_names %}
+              <option value="{{ cname }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="pomoStartBtn" class="btn-primary">Start Focus</button>
+          <button type="button" id="pomoResetBtn" class="btn-secondary">Reset</button>
+          <button type="button" id="pomoSaveBtn" class="btn-secondary">✓ Save Session</button>
+        </div>
+      </div>
+
+      <!-- MANUAL LOG FORM -->
+      <form action="{{ url_for('add_study_session') }}" method="POST" class="module-form" style="margin-top:16px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Log Past Session Subject</label>
+          <input name="subject" placeholder="e.g. Linear Algebra" required />
+        </div>
+        <div class="field-group">
+          <label>Duration (minutes)</label>
+          <input type="number" min="5" max="600" name="duration_minutes" value="45" required />
+        </div>
+        <div class="field-group">
+          <label>Date</label>
+          <input type="date" name="session_date" value="{{ today_date }}" required />
+        </div>
+        <div class="field-group" style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Log Study Session</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ADD TASK FORM -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Create Task</h3>
+        <span>Organise deadlines &amp; priorities</span>
+      </div>
+
+      <form action="{{ url_for('add_task') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="/productivity" />
+        <div class="field-group full-span">
+          <label>Task Title *</label>
+          <input name="title" placeholder="e.g. Submit Operating Systems Assignment 2" required />
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select name="category">
+            <option>Academic task</option>
+            <option>Study session</option>
+            <option>Project deadline</option>
+            <option>Exam prep</option>
+            <option>Personal</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Priority</label>
+          <select name="priority">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Due Date</label>
+          <input type="date" name="due_date" />
+        </div>
+        <div class="field-group">
+          <label>Notes</label>
+          <input name="notes" placeholder="Optional details" />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Add Task</button>
+        </div>
+      </form>
+
+      <!-- RECENT FOCUS LOGS -->
+      <h4 style="margin-top: 22px; font-size: 14px;">Recent Study Sessions</h4>
+      <div class="item-list">
+        {% for s in sessions[:5] %}
+          <div class="item-card" style="padding:10px 14px;">
+            <div class="item-row">
+              <div>
+                <strong>{{ s.subject }}</strong>
+                <span class="pill cyan">{{ s.duration_minutes }} min</span>
+                <small class="muted"> · {{ s.session_date }}</small>
+              </div>
+              <form action="{{ url_for('delete_study_session', session_id=s.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete session">✕</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p class="muted" style="font-size:13px;">No study sessions logged yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL TASKS -->
+  <section class="panel" id="tasksPanel" data-csrf="{{ csrf_token() }}" style="margin-top: 22px;">
+    <div class="panel-heading" style="flex-wrap:wrap;">
+      <h3>All Tasks</h3>
+      <form method="GET" action="{{ url_for('productivity') }}" style="display:flex; gap:8px; flex-wrap:wrap;" class="inline-form">
+        <input name="q" value="{{ search_query }}" placeholder="Search tasks..." style="height:36px;" />
+        <select name="status" style="height:36px;">
+          <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <select name="priority" style="height:36px;">
+          <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>All Priorities</option>
+          <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>High</option>
+          <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>Medium</option>
+          <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+        <button type="submit" class="btn-secondary" style="height:36px;">Filter</button>
+      </form>
+    </div>
+
+    <div style="margin-top: 10px;">
+      {% for task in tasks %}
+        <div class="task {% if task.is_completed %}completed{% endif %}" data-task-id="{{ task.id }}">
+          <button type="button" class="task-check-btn" aria-label="Toggle task">
+            {% if task.is_completed %}✓{% endif %}
+          </button>
+          <div class="task-body">
+            <strong>{{ task.title }}</strong>
+            <span class="pill {% if task.priority == 'High' %}rose{% elif task.priority == 'Medium' %}amber{% else %}green{% endif %}" style="margin-left:6px;">
+              {{ task.priority or 'Medium' }}
+            </span>
+            <small>{{ task.category }}{% if task.due_date %} · Due {{ task.due_date }}{% endif %}{% if task.notes %} · {{ task.notes }}{% endif %}</small>
+          </div>
+          <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next" value="/productivity" />
+            <button type="submit" class="btn-danger-sm" title="Delete task">✕</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="empty-state">No tasks match your current filters.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create CampusFlow Account</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="{{ url_for('home') }}">CampusFlow<span>.</span></a>
+      <div class="nav-actions">
+        <a href="{{ url_for('login') }}" class="nav-link-btn">Log In</a>
+        <button id="themeToggle" class="theme-button" aria-label="Toggle Theme">☀ / ☾</button>
+      </div>
+    </header>
+
+    <main class="setup-container">
+      <h1>Create your CampusFlow account</h1>
+      <p>Your own workspace starts here.</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+          <div class="auth-flash">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <label for="regName">Full name *</label>
+        <input id="regName" name="name" required autocomplete="name" />
+
+        <label for="regEmail">Email address *</label>
+        <input id="regEmail" type="email" name="email" required autocomplete="email" />
+
+        <label for="regPw">Password (minimum 8 characters) *</label>
+        <input id="regPw" type="password" name="password" minlength="8" required autocomplete="new-password" />
+
+        <label for="regUni">University / College *</label>
+        <input id="regUni" name="university" required />
+
+        <label for="regCourse">Degree / Course *</label>
+        <input id="regCourse" name="course" required />
+
+        <label for="regBranch">Branch / Discipline</label>
+        <input id="regBranch" name="branch" />
+
+        <label for="regYear">Academic year</label>
+        <select id="regYear" name="academic_year" data-semester-target="regSemester">
+          <option value="">Select year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+          <option>5th Year</option>
+          <option>Other</option>
+        </select>
+
+        <label for="regSemester">Current semester</label>
+        <select id="regSemester" name="current_semester">
+          {% for sem in all_semesters %}
+            <option value="{{ sem }}">{{ sem }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="regInterests">Interests and goals</label>
+        <input
+          id="regInterests"
+          name="interests"
+          placeholder="Research, coding, design, internships..."
+        />
+
+        <button type="submit">Create Account</button>
+      </form>
+
+      <p class="auth-footer-link">
+        Already registered?
+        <a href="{{ url_for('login') }}">Log in</a>
+      </p>
+    </main>
+    <script src="{{ url_for('static', filename='js/auth_hud.js') }}"></script>
+  </body>
+</html>

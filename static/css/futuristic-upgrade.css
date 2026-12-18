@@ -1,0 +1,796 @@
+/* =========================================================
+   CAMPUSFLOW — FUTURISTIC VISUAL UPGRADE
+   Phase 1: Visual foundation
+   This file extends dashboard.css; it does not replace it.
+========================================================= */
+
+:root {
+  --cf-bg: #050816;
+  --cf-surface: rgba(15, 23, 45, 0.82);
+  --cf-surface-hover: rgba(23, 34, 63, 0.94);
+  --cf-border: rgba(105, 125, 255, 0.25);
+  --cf-border-bright: rgba(56, 189, 248, 0.65);
+  --cf-purple: #8b82ff;
+  --cf-cyan: #38bdf8;
+  --cf-pink: #e879f9;
+  --cf-text: #f3f5ff;
+  --cf-muted: #9ba6c0;
+  --cf-glow:
+    0 0 24px rgba(56, 189, 248, 0.12), 0 0 48px rgba(139, 130, 255, 0.08);
+  --cf-radius: 16px;
+  --cf-transition: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Smooth page experience */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cf-bg);
+  color: var(--cf-text);
+}
+
+/* Richer ambient background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 12% 8%,
+      rgba(99, 102, 241, 0.16),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 88% 78%,
+      rgba(14, 165, 233, 0.12),
+      transparent 40%
+    );
+  animation: cfAmbientDrift 16s ease-in-out infinite alternate;
+}
+
+@keyframes cfAmbientDrift {
+  from {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+/* Keep application content above ambient background */
+.app-layout {
+  isolation: isolate;
+}
+
+.sidebar,
+.main-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Futuristic sidebar */
+.sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 22, 45, 0.96),
+    rgba(8, 13, 29, 0.94)
+  );
+  border-right: 1px solid var(--cf-border);
+  box-shadow: 8px 0 40px rgba(0, 0, 0, 0.16);
+}
+
+.brand {
+  letter-spacing: -0.8px;
+  text-shadow:
+    0 0 12px rgba(139, 130, 255, 0.45),
+    0 0 28px rgba(56, 189, 248, 0.16);
+}
+
+.brand span {
+  color: var(--cf-cyan);
+  text-shadow: 0 0 18px var(--cf-cyan);
+}
+
+/* Navigation interaction */
+.nav-item {
+  border: 1px solid transparent;
+  transition:
+    transform var(--cf-transition),
+    background var(--cf-transition),
+    border-color var(--cf-transition),
+    box-shadow var(--cf-transition),
+    color var(--cf-transition);
+}
+
+.nav-item:hover {
+  transform: translateX(5px);
+  border-color: rgba(56, 189, 248, 0.22);
+  background: linear-gradient(
+    100deg,
+    rgba(99, 102, 241, 0.18),
+    rgba(56, 189, 248, 0.08)
+  );
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.04);
+}
+
+.nav-item.active {
+  background: linear-gradient(
+    100deg,
+    rgba(99, 102, 241, 0.3),
+    rgba(56, 189, 248, 0.12)
+  );
+  border-color: rgba(56, 189, 248, 0.24);
+  box-shadow: var(--cf-glow);
+}
+
+/* Main content atmosphere */
+.main-content {
+  background: transparent;
+}
+
+/* Glass panel foundation */
+.panel,
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 29, 56, 0.88),
+    rgba(11, 18, 38, 0.86)
+  );
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition:
+    transform var(--cf-transition),
+    border-color var(--cf-transition),
+    box-shadow var(--cf-transition),
+    background var(--cf-transition);
+}
+
+/* Subtle animated light across cards */
+.panel::before,
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(56, 189, 248, 0.08) 48%,
+    rgba(139, 130, 255, 0.07) 55%,
+    transparent 80%
+  );
+  transform: translateX(-35%);
+  transition:
+    opacity 350ms ease,
+    transform 700ms ease;
+}
+
+.panel:hover::before,
+.stat-card:hover::before {
+  opacity: 1;
+  transform: translateX(25%);
+}
+
+.panel:hover,
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cf-border-bright);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.24),
+    0 0 24px rgba(56, 189, 248, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Statistics cards */
+.stat-card {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.stat-card h2 {
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+}
+
+.stat-card span {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
+}
+
+/* Panel headings */
+.panel-heading h3,
+.goal-heading {
+  letter-spacing: -0.35px;
+}
+
+.panel-heading a,
+.goal-inline-note {
+  transition:
+    color var(--cf-transition),
+    text-shadow var(--cf-transition);
+}
+
+.panel-heading a:hover,
+.goal-inline-note:hover {
+  color: var(--cf-cyan);
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+/* Buttons */
+button,
+.btn-primary,
+.goal-btn-primary {
+  transition:
+    transform var(--cf-transition),
+    box-shadow var(--cf-transition),
+    border-color var(--cf-transition),
+    filter var(--cf-transition);
+}
+
+button:hover,
+.btn-primary:hover,
+.goal-btn-primary:hover {
+  filter: brightness(1.12);
+}
+
+button:active,
+.btn-primary:active,
+.goal-btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* Inputs */
+input,
+select,
+textarea {
+  transition:
+    border-color var(--cf-transition),
+    box-shadow var(--cf-transition),
+    background var(--cf-transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--cf-cyan);
+  box-shadow:
+    0 0 0 3px rgba(56, 189, 248, 0.12),
+    0 0 18px rgba(56, 189, 248, 0.1);
+}
+
+/* Progress bars */
+.progress-track,
+.progress-bar {
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.progress-fill {
+  position: relative;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #38bdf8, #a78bfa);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+  transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: cfProgressShine 3s ease-in-out infinite;
+}
+
+@keyframes cfProgressShine {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Academic orbit */
+.orbit-ring {
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.22));
+}
+
+.orbit-core {
+  text-shadow: 0 0 16px rgba(56, 189, 248, 0.42);
+}
+
+/* Date card */
+.date-card {
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+  background: rgba(15, 23, 45, 0.62);
+  padding: 10px 15px;
+  box-shadow: var(--cf-glow);
+  backdrop-filter: blur(12px);
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--cf-cyan);
+  outline-offset: 3px;
+}
+
+/* Light theme compatibility */
+body.light {
+  --cf-bg: #f3f6ff;
+  --cf-surface: rgba(255, 255, 255, 0.94);
+  --cf-surface-hover: #ffffff;
+  --cf-border: rgba(79, 70, 229, 0.18);
+  --cf-border-bright: rgba(2, 132, 199, 0.48);
+  --cf-text: #17213b;
+  --cf-muted: #64748b;
+  --cf-glow: 0 0 22px rgba(79, 70, 229, 0.07);
+}
+
+body.light .sidebar {
+  background: rgba(247, 249, 255, 0.96);
+}
+
+body.light .panel,
+body.light .stat-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(243, 246, 255, 0.96)
+  );
+  border-color: var(--cf-border);
+  box-shadow: 0 10px 30px rgba(38, 50, 90, 0.07);
+}
+
+body.light .stat-card h2 {
+  color: #17213b;
+}
+
+body.light .date-card {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+/* Responsive refinements */
+@media (max-width: 768px) {
+  .panel:hover,
+  .stat-card:hover {
+    transform: none;
+  }
+
+  .panel,
+  .stat-card {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+/* Respect accessibility settings */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== CAMPUSFLOW: REMOVE THE FULL-PAGE GRID ===== */
+
+body {
+  background-image:
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(99, 102, 241, 0.2),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 88% 75%,
+      rgba(56, 189, 248, 0.13),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #050816 0%, #0a1022 48%, #080b19 100%) !important;
+
+  background-size: 100% 100%;
+  background-attachment: fixed;
+}
+
+/* ===== CAMPUSFLOW: REMOVE THE FULL-PAGE GRID ===== */
+
+/* Dark mode */
+body {
+  background-image:
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(99, 102, 241, 0.2),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 88% 75%,
+      rgba(56, 189, 248, 0.13),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #050816 0%, #0a1022 48%, #080b19 100%) !important;
+
+  background-size: 100% 100%;
+  background-attachment: fixed;
+}
+
+/* Light mode */
+body.light {
+  background-image:
+    radial-gradient(
+      ellipse at 12% 12%,
+      rgba(129, 140, 248, 0.13),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 88% 75%,
+      rgba(56, 189, 248, 0.09),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #f7f8ff, #edf2ff) !important;
+}
+
+/* Remove artificial scanlines */
+body::after {
+  display: none !important;
+}
+
+/* Softer atmospheric particles */
+#cyber-canvas {
+  opacity: 0.42;
+}
+
+/* =========================================
+   CAMPUSFLOW — CINEMATIC DASHBOARD HERO
+========================================= */
+
+.greeting {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 34px 30px;
+  margin-bottom: 28px;
+  border-radius: 26px;
+  background:
+    radial-gradient(
+      ellipse at 82% 20%,
+      rgba(99, 102, 241, 0.22),
+      transparent 48%
+    ),
+    linear-gradient(115deg, rgba(19, 25, 49, 0.96), rgba(12, 19, 38, 0.88));
+  border: 1px solid rgba(160, 174, 255, 0.13);
+  box-shadow:
+    0 24px 65px rgba(0, 0, 0, 0.22),
+    inset 0 1px rgba(255, 255, 255, 0.07);
+  animation: cfHeroReveal 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.greeting::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 280px;
+  height: 280px;
+  right: 7%;
+  top: -190px;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.28);
+  filter: blur(65px);
+  animation: cfHeroGlow 7s ease-in-out infinite alternate;
+}
+
+.greeting h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  background: linear-gradient(100deg, #ffffff 15%, #c9d2ff 58%, #91e7ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.greeting p {
+  color: rgba(218, 225, 248, 0.72);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.date-card {
+  border-radius: 18px;
+  border: 1px solid rgba(167, 180, 255, 0.16);
+  background: rgba(255, 255, 255, 0.055);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 0.35s ease,
+    background 0.35s ease;
+}
+
+.date-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* =========================================
+   STAT CARDS — DEPTH & INTERACTION
+========================================= */
+
+.stats-grid {
+  gap: 18px;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(27, 35, 65, 0.94),
+    rgba(13, 20, 39, 0.96)
+  );
+  border: 1px solid rgba(158, 174, 255, 0.13);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.16),
+    inset 0 1px rgba(255, 255, 255, 0.055);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.stat-card::before {
+  opacity: 0.65;
+  transition:
+    opacity 0.4s ease,
+    transform 0.7s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(129, 155, 255, 0.38);
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.28),
+    0 0 28px rgba(99, 102, 241, 0.1);
+}
+
+.stat-card:hover::before {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.stat-card > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(129, 140, 248, 0.12);
+  border: 1px solid rgba(129, 140, 248, 0.16);
+  font-size: 20px;
+  margin-bottom: 17px;
+}
+
+.stat-card h2 {
+  letter-spacing: -1px;
+  font-size: clamp(25px, 3vw, 34px);
+}
+
+/* Light theme compatibility */
+body.light .greeting {
+  background:
+    radial-gradient(
+      ellipse at 82% 20%,
+      rgba(99, 102, 241, 0.13),
+      transparent 48%
+    ),
+    linear-gradient(115deg, #ffffff, #edf1ff);
+  border-color: rgba(99, 102, 241, 0.14);
+  box-shadow: 0 20px 55px rgba(50, 65, 120, 0.1);
+}
+
+body.light .greeting h1 {
+  background: linear-gradient(100deg, #202b58, #5967c9, #1688ae);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.light .greeting p {
+  color: #59647e;
+}
+
+body.light .stat-card {
+  background: linear-gradient(145deg, #ffffff, #f1f4ff);
+  border-color: rgba(99, 102, 241, 0.13);
+  box-shadow: 0 12px 32px rgba(50, 65, 120, 0.07);
+}
+
+body.light .stat-card:hover {
+  box-shadow: 0 20px 42px rgba(50, 65, 120, 0.13);
+}
+
+/* Motion */
+@keyframes cfHeroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cfHeroGlow {
+  from {
+    transform: translate3d(-12px, 0, 0) scale(0.9);
+  }
+  to {
+    transform: translate3d(18px, 22px, 0) scale(1.15);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .greeting,
+  .greeting::before {
+    animation: none !important;
+  }
+
+  .stat-card,
+  .date-card {
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   SEMESTER GOAL & ACADEMIC PROGRESS
+========================================= */
+
+.semester-goal-panel,
+.progress-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(155, 170, 255, 0.15);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(99, 102, 241, 0.13),
+      transparent 55%
+    ),
+    linear-gradient(145deg, rgba(25, 32, 59, 0.96), rgba(12, 19, 38, 0.97));
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.19),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.semester-goal-panel:hover,
+.progress-panel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(129, 155, 255, 0.32);
+  box-shadow:
+    0 25px 55px rgba(0, 0, 0, 0.25),
+    0 0 30px rgba(99, 102, 241, 0.08);
+}
+
+/* Panel headings */
+
+.semester-goal-panel h2,
+.semester-goal-panel h3,
+.progress-panel h2,
+.progress-panel h3 {
+  letter-spacing: -0.5px;
+}
+
+/* Progress indicators */
+
+.semester-goal-panel progress,
+.progress-panel progress {
+  accent-color: #818cf8;
+}
+
+.semester-goal-panel .progress-bar,
+.progress-panel .progress-bar {
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.semester-goal-panel .progress-fill,
+.progress-panel .progress-fill {
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+}
+
+.semester-goal-panel .progress-fill::after,
+.progress-panel .progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: cfProgressShimmer 3.5s ease-in-out infinite;
+}
+
+@keyframes cfProgressShimmer {
+  0%,
+  45% {
+    transform: translateX(-100%);
+  }
+  85%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Light theme */
+
+body.light .semester-goal-panel,
+body.light .progress-panel {
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(99, 102, 241, 0.08),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #ffffff, #f1f4ff);
+  border-color: rgba(99, 102, 241, 0.14);
+  box-shadow: 0 16px 40px rgba(50, 65, 120, 0.08);
+}
+
+body.light .semester-goal-panel:hover,
+body.light .progress-panel:hover {
+  box-shadow: 0 22px 45px rgba(50, 65, 120, 0.13);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .semester-goal-panel,
+  .progress-panel {
+    transition: none !important;
+  }
+
+  .semester-goal-panel .progress-fill::after,
+  .progress-panel .progress-fill::after {
+    animation: none !important;
+  }
+}

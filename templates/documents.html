@@ -1,0 +1,188 @@
+{% extends "base_app.html" %}
+
+{% block title %}Document Library | CampusFlow{% endblock %}
+{% block page_label %}PRIVATE FILE VAULT &amp; NOTES{% endblock %}
+{% block page_heading %}Documents &amp; Study Notes{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>📁</span>
+      <p>Stored Files</p>
+      <h2 data-count="{{ total_docs }}">{{ total_docs }}</h2>
+      <small>Private to your account</small>
+    </div>
+
+    <div class="stat-card">
+      <span>💾</span>
+      <p>Vault Usage</p>
+      <h2>{{ total_storage }}</h2>
+      <small>Max 10 MB per upload</small>
+    </div>
+
+    <div class="stat-card">
+      <span>📝</span>
+      <p>Study Notes</p>
+      <h2 data-count="{{ notes|length }}">{{ notes|length }}</h2>
+      <small>Pinned notes appear first</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🔒</span>
+      <p>Access Control</p>
+      <h2>Private</h2>
+      <small>Authenticated download only</small>
+    </div>
+  </section>
+
+  <section class="module-grid-2">
+    <!-- UPLOAD FILE -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Upload Document</h3>
+        <span>PDF, Office, TXT, MD, Images, ZIP</span>
+      </div>
+
+      <form action="{{ url_for('upload_document') }}" method="POST" enctype="multipart/form-data" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group full-span">
+          <label>Select File *</label>
+          <input type="file" name="document" required style="padding: 8px;" />
+        </div>
+        <div class="field-group">
+          <label>Document Title</label>
+          <input name="title" placeholder="Optional custom title" />
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select name="category">
+            <option>Notes</option>
+            <option>Assignment</option>
+            <option>Lab Report</option>
+            <option>Certificate</option>
+            <option>Resume / ID</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-group full-span">
+          <label>Semester Label</label>
+          <input name="semester_label" value="{{ student.current_semester or 'Semester 2' }}" />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">↑ Upload to Vault</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- QUICK STUDY NOTE -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Create Study Note</h3>
+        <span>Quick Revision Pad</span>
+      </div>
+
+      <form action="{{ url_for('add_note') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Note Title *</label>
+          <input name="title" placeholder="e.g. Graph Algorithms Formulas" required />
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select name="category">
+            <option>Study Note</option>
+            <option>Formula Sheet</option>
+            <option>Lecture Summary</option>
+            <option>Project Idea</option>
+          </select>
+        </div>
+        <div class="field-group full-span">
+          <label>Content *</label>
+          <textarea name="content" rows="4" placeholder="Write key takeaways, derivations, or reminders..." required></textarea>
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Save Study Note</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FILES LIST -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading" style="flex-wrap: wrap;">
+      <h3>Uploaded Files</h3>
+      <form method="GET" action="{{ url_for('documents') }}" style="display:flex; gap:8px; flex-wrap:wrap;" class="inline-form">
+        <input name="q" value="{{ search_query }}" placeholder="Search files..." style="height:36px;" />
+        <select name="category" style="height:36px;">
+          <option value="all">All Categories</option>
+          {% for cat in ["Notes", "Assignment", "Lab Report", "Certificate", "Resume / ID", "Other"] %}
+            <option value="{{ cat }}" {% if cat_filter == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-secondary" style="height:36px;">Filter</button>
+      </form>
+    </div>
+
+    <div class="item-list">
+      {% for doc in documents %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>{{ doc.title }}</strong>
+              <span class="pill">{{ doc.category }}</span>
+              <span class="pill cyan">{{ doc.size_label }}</span>
+              {% if doc.semester_label %}<small class="muted" style="margin-left:6px;">{{ doc.semester_label }}</small>{% endif %}
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <a href="{{ url_for('download_document', doc_id=doc.id) }}" class="btn-secondary">↓ Download</a>
+              <form action="{{ url_for('delete_document', doc_id=doc.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete file">✕</button>
+              </form>
+            </div>
+          </div>
+          <small class="muted">Original file: {{ doc.original_filename }}</small>
+        </div>
+      {% else %}
+        <div class="empty-state">No files matching this filter. Upload lecture notes, assignments, or certificates above.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- NOTES LIST -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Study Notes</h3>
+      <span>{{ notes|length }} saved</span>
+    </div>
+
+    <div class="module-grid-2" style="margin-top: 12px;">
+      {% for note in notes %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>{{ note.title }}</strong>
+              <span class="pill">{{ note.category }}</span>
+              {% if note.is_pinned %}<span class="pill amber">Pinned</span>{% endif %}
+            </div>
+            <div style="display:flex; gap:6px;">
+              <form action="{{ url_for('toggle_note_pin', note_id=note.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-secondary" style="height:30px; padding:0 10px;">
+                  {% if note.is_pinned %}Unpin{% else %}Pin{% endif %}
+                </button>
+              </form>
+              <form action="{{ url_for('delete_note', note_id=note.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete note">✕</button>
+              </form>
+            </div>
+          </div>
+          <p class="muted" style="font-size:13px; white-space:pre-line; line-height:1.55;">{{ note.content }}</p>
+        </div>
+      {% else %}
+        <div class="empty-state" style="grid-column:1 / -1;">No study notes saved yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

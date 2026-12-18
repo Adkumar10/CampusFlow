@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | CampusFlow</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      .pro-profile-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 880px;
+        margin: 32px auto 72px;
+        padding: 0 18px;
+        animation: cardBootIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .pro-card {
+        border-radius: 24px;
+        overflow: hidden;
+        background: rgba(13, 19, 38, 0.82);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(139, 130, 255, 0.25);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .pro-banner {
+        position: relative;
+        height: 190px;
+        width: 100%;
+        background:
+          radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.45), transparent 55%),
+          radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.45), transparent 55%),
+          linear-gradient(125deg, #1e1b4b, #312e81, #0f172a);
+        background-size: cover;
+        background-position: center;
+      }
+
+      .pro-banner-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(13, 19, 38, 0.85), rgba(13, 19, 38, 0.1));
+      }
+
+      .pro-content {
+        padding: 24px 32px 34px;
+      }
+
+      .pro-identity-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .pro-identity-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .pro-avatar-frame {
+        width: 96px;
+        height: 96px;
+        border-radius: 24px;
+        padding: 3px;
+        background: linear-gradient(135deg, #38bdf8, #8b82ff, #ec4899);
+        box-shadow: 0 10px 28px rgba(56, 189, 248, 0.3);
+        flex-shrink: 0;
+      }
+
+      .pro-avatar-box {
+        width: 100%;
+        height: 100%;
+        border-radius: 21px;
+        background: #090e1c;
+        display: grid;
+        place-items: center;
+        font-size: 36px;
+        font-weight: 800;
+        color: #ffffff;
+        overflow: hidden;
+      }
+
+      .pro-avatar-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .pro-name-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .pro-name {
+        font-size: 27px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.4px;
+      }
+
+      .status-pill {
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+
+      .pro-tagline {
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-top: 6px;
+      }
+
+      .pro-subline {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      .pro-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .pro-btn {
+        padding: 10px 16px;
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid rgba(139, 130, 255, 0.35);
+        background: rgba(255, 255, 255, 0.05);
+        color: #f1f5f9;
+        transition: all 0.2s ease;
+      }
+
+      .pro-btn:hover {
+        border-color: #38bdf8;
+        transform: translateY(-1px);
+      }
+
+      .pro-btn.primary {
+        background: linear-gradient(135deg, #7165ed, #5546e6);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 8px 22px rgba(113, 101, 237, 0.4);
+      }
+
+      .completeness-box {
+        background: rgba(9, 13, 26, 0.65);
+        border: 1px solid rgba(139, 130, 255, 0.2);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+      }
+
+      .completeness-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #cbd5e1;
+        margin-bottom: 8px;
+      }
+
+      .completeness-track {
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.18);
+        overflow: hidden;
+      }
+
+      .completeness-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #8b82ff);
+        transition: width 0.35s ease;
+      }
+
+      .pro-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 16px;
+      }
+
+      .pro-chip {
+        padding: 7px 12px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        background: rgba(139, 130, 255, 0.12);
+        border: 1px solid rgba(139, 130, 255, 0.24);
+        color: #e2e8f0;
+      }
+
+      .pro-social-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 22px;
+      }
+
+      .social-link-pill {
+        padding: 7px 13px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.1);
+        border: 1px solid rgba(56, 189, 248, 0.32);
+        text-decoration: none;
+        transition: 0.2s ease;
+      }
+
+      .social-link-pill:hover {
+        background: rgba(56, 189, 248, 0.2);
+      }
+
+      .pro-tabs {
+        display: flex;
+        gap: 10px;
+        border-bottom: 1px solid rgba(139, 130, 255, 0.2);
+        padding-bottom: 12px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+      }
+
+      .pro-tab {
+        padding: 9px 16px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #94a3b8;
+        font-weight: 700;
+        font-size: 13.5px;
+        cursor: pointer;
+      }
+
+      .pro-tab.active {
+        color: #ffffff;
+        background: rgba(113, 101, 237, 0.22);
+        border-color: rgba(139, 130, 255, 0.45);
+      }
+
+      .pro-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .pro-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .pro-info-tile {
+        padding: 16px;
+        border-radius: 14px;
+        background: rgba(9, 13, 26, 0.72);
+        border: 1px solid rgba(139, 130, 255, 0.2);
+      }
+
+      .pro-info-tile small {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #8b82ff;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .pro-info-tile strong {
+        font-size: 15px;
+        color: #f8fafc;
+      }
+
+      .pro-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .pro-form-full {
+        grid-column: 1 / -1;
+      }
+
+      .pro-field label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+      }
+
+      .pro-field input,
+      .pro-field select,
+      .pro-field textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1px solid rgba(139, 130, 255, 0.28);
+        background: rgba(8, 12, 24, 0.85);
+        color: #ffffff;
+        font-size: 14px;
+        font-family: inherit;
+      }
+
+      .remove-check {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        cursor: pointer;
+      }
+
+      .remove-check input {
+        width: auto !important;
+      }
+
+      .hidden-pane {
+        display: none;
+      }
+
+      .flash-banner {
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: #e0f2fe;
+        font-size: 13.5px;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+
+      body.light .flash-banner {
+        background: #eef2ff;
+        color: #312e81;
+        border-color: #818cf8;
+      }
+
+      @media (max-width: 680px) {
+        .pro-grid,
+        .pro-form-grid,
+        .pro-summary-grid {
+          grid-template-columns: 1fr;
+        }
+        .pro-content {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="navbar">
+      <a class="brand" href="{{ url_for('dashboard') }}">CampusFlow<span>.</span></a>
+      <div class="nav-actions">
+        <a href="{{ url_for('dashboard') }}" class="nav-link-btn primary">Dashboard</a>
+        <button id="themeToggle" class="theme-button" aria-label="Toggle Theme">☀ / ☾</button>
+      </div>
+    </header>
+
+    <div class="pro-profile-wrap">
+      <div class="pro-card">
+        <div
+          class="pro-banner"
+          id="liveBanner"
+          {% if student.banner_filename %}style="background-image: url('{{ url_for('static', filename='uploads/' ~ student.banner_filename) }}');"
+          {% endif %}
+        >
+          <div class="pro-banner-overlay"></div>
+        </div>
+
+        <div class="pro-content">
+          {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+              <div class="flash-banner">{{ message }}</div>
+            {% endfor %}
+          {% endwith %}
+
+          <div class="pro-identity-row">
+            <div class="pro-identity-left">
+              <div class="pro-avatar-frame">
+                <div class="pro-avatar-box" id="liveAvatar">
+                  {% if student.avatar_filename %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ student.avatar_filename) }}" alt="{{ student.name }}" />
+                  {% else %}
+                    {{ (student.name[0]|upper) if student.name else 'S' }}
+                  {% endif %}
+                </div>
+              </div>
+
+              <div>
+                <div class="pro-name-row">
+                  <h1 class="pro-name" id="liveName">{{ student.name }}</h1>
+                  <span class="status-pill" id="liveStatus">{{ student.status_badge or 'Active Student' }}</span>
+                </div>
+                <p class="pro-tagline" id="liveTagline">
+                  {{ student.tagline or 'Student creator · Building skills, projects & academic momentum.' }}
+                </p>
+                <p class="pro-subline" id="liveSubline">
+                  {{ student.university }} · {{ student.course }}
+                </p>
+              </div>
+            </div>
+
+            <div class="pro-actions">
+              <button type="button" class="pro-btn" id="copySummaryBtn">Copy Bio</button>
+              <a href="{{ url_for('export_data') }}" class="pro-btn">Export JSON</a>
+              <a href="{{ url_for('dashboard') }}" class="pro-btn primary">← Dashboard</a>
+            </div>
+          </div>
+
+          <div class="completeness-box">
+            <div class="completeness-top">
+              <span>Profile Completeness</span>
+              <span id="completenessPct">0%</span>
+            </div>
+            <div class="completeness-track">
+              <div class="completeness-fill" id="completenessBar"></div>
+            </div>
+          </div>
+
+          <div class="pro-chips">
+            <span class="pro-chip" id="chipUni">🏛️ {{ student.university }}</span>
+            <span class="pro-chip" id="chipCourse">🎓 {{ student.course }}</span>
+            <span class="pro-chip" id="chipBranch">🔬 {{ student.branch or 'General Track' }}</span>
+            <span class="pro-chip" id="chipYear">📅 {{ student.academic_year or 'Year Not Set' }} · {{ student.current_semester or 'Semester 1' }}</span>
+          </div>
+
+          <div class="pro-social-links" id="socialLinks"></div>
+
+          <div class="pro-tabs">
+            <button type="button" class="pro-tab active" data-tab="overview">Overview</button>
+            <button type="button" class="pro-tab" data-tab="edit">Edit Profile &amp; Media</button>
+            <button type="button" class="pro-tab" data-tab="security">Account &amp; Security</button>
+          </div>
+
+          <!-- OVERVIEW PANE -->
+          <div id="pane-overview">
+            <div class="pro-grid">
+              <div class="pro-info-tile">
+                <small>University / College</small>
+                <strong id="tileUni">{{ student.university }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Degree / Course</small>
+                <strong id="tileCourse">{{ student.course }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Branch / Discipline</small>
+                <strong id="tileBranch">{{ student.branch or 'Not specified yet' }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Academic Year &amp; Semester</small>
+                <strong id="tileYear">{{ student.academic_year or 'Not specified yet' }} · {{ student.current_semester or 'Semester 1' }}</strong>
+              </div>
+            </div>
+
+            <div class="pro-info-tile" style="margin-top: 14px;">
+              <small>Interests &amp; Goals</small>
+              <strong id="tileInterests" style="font-weight: 500; line-height: 1.65; display: block;">
+                {{ student.interests or 'Add your interests, goals, coding stack, or research focus in Edit Profile & Media.' }}
+              </strong>
+            </div>
+
+            <div class="pro-summary-grid">
+              <div class="pro-info-tile">
+                <small>Courses Tracked</small>
+                <strong>{{ summary.courses }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Tasks Completed</small>
+                <strong>{{ summary.tasks_done }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Projects &amp; Lab</small>
+                <strong>{{ summary.projects }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Library Docs</small>
+                <strong>{{ summary.documents }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Skills Logged</small>
+                <strong>{{ summary.skills }}</strong>
+              </div>
+              <div class="pro-info-tile">
+                <small>Achievements</small>
+                <strong>{{ summary.achievements }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- EDIT PANE -->
+          <div id="pane-edit" class="hidden-pane">
+            <form method="POST" enctype="multipart/form-data" id="editProfileForm">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+              <div class="pro-form-grid">
+                <div class="pro-field">
+                  <label>Profile Picture (PNG, JPG, WEBP)</label>
+                  <input type="file" name="avatar" id="avatarFileInput" accept="image/*" />
+                  {% if student.avatar_filename %}
+                    <label class="remove-check">
+                      <input type="checkbox" name="remove_avatar" value="1" />
+                      Remove current avatar
+                    </label>
+                  {% endif %}
+                </div>
+
+                <div class="pro-field">
+                  <label>Cover Banner Image (PNG, JPG, WEBP)</label>
+                  <input type="file" name="banner" id="bannerFileInput" accept="image/*" />
+                  {% if student.banner_filename %}
+                    <label class="remove-check">
+                      <input type="checkbox" name="remove_banner" value="1" />
+                      Remove current banner
+                    </label>
+                  {% endif %}
+                </div>
+
+                <div class="pro-field">
+                  <label>Full Name *</label>
+                  <input name="name" id="fName" value="{{ student.name }}" required />
+                </div>
+
+                <div class="pro-field">
+                  <label>Status Badge</label>
+                  <select name="status_badge" id="fStatus">
+                    {% for st in ["Active Student", "Building Projects", "Research Mode", "Exam Sprint", "Open to Internships"] %}
+                      <option value="{{ st }}" {% if (student.status_badge or 'Active Student') == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="pro-field pro-form-full">
+                  <label>Short Headline / Bio Tagline</label>
+                  <input name="tagline" id="fTagline" value="{{ student.tagline or '' }}" placeholder="e.g. BTech student · Python, C & Systems · Aiming for a 9.0 CPI" />
+                </div>
+
+                <div class="pro-field">
+                  <label>University / College *</label>
+                  <input name="university" id="fUni" value="{{ student.university }}" required />
+                </div>
+
+                <div class="pro-field">
+                  <label>Degree / Course *</label>
+                  <input name="course" id="fCourse" value="{{ student.course }}" required />
+                </div>
+
+                <div class="pro-field">
+                  <label>Branch / Discipline</label>
+                  <input name="branch" id="fBranch" value="{{ student.branch or '' }}" />
+                </div>
+
+                <div class="pro-field">
+                  <label>Academic Year</label>
+                  <select name="academic_year" id="fYear" data-semester-target="fSemester">
+                    <option value="">Select year</option>
+                    {% for year in ["1st Year", "2nd Year", "3rd Year", "4th Year", "5th Year", "Other"] %}
+                      <option value="{{ year }}" {% if student.academic_year == year %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="pro-field">
+                  <label>Current Semester</label>
+                  <select name="current_semester" id="fSemester" data-initial-semester="{{ student.current_semester or 'Semester 1' }}">
+                    {% for sem in semester_options %}
+                      <option value="{{ sem }}" {% if (student.current_semester or 'Semester 1') == sem %}selected{% endif %}>{{ sem }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="pro-field">
+                  <label>GitHub URL (https://...)</label>
+                  <input type="url" name="github_url" id="fGithub" value="{{ student.github_url or '' }}" placeholder="https://github.com/username" />
+                </div>
+
+                <div class="pro-field">
+                  <label>LinkedIn URL (https://...)</label>
+                  <input type="url" name="linkedin_url" id="fLinkedin" value="{{ student.linkedin_url or '' }}" placeholder="https://linkedin.com/in/username" />
+                </div>
+
+                <div class="pro-field">
+                  <label>Currency Symbol</label>
+                  <input name="currency_symbol" value="{{ student.currency_symbol or '₹' }}" maxlength="4" />
+                </div>
+
+                <div class="pro-field">
+                  <label>Monthly Expense Budget</label>
+                  <input type="number" step="50" min="0" name="monthly_budget" value="{{ student.monthly_budget or 5000 }}" />
+                </div>
+
+                <div class="pro-field pro-form-full">
+                  <label>Interests and Goals</label>
+                  <textarea name="interests" id="fInterests" rows="4">{{ student.interests or '' }}</textarea>
+                </div>
+
+                <div class="pro-field pro-form-full">
+                  <button type="submit" class="pro-btn primary" style="width:100%; padding:13px; font-size:15px;">
+                    Save Profile &amp; Media
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- SECURITY PANE -->
+          <div id="pane-security" class="hidden-pane">
+            <div class="pro-info-tile" style="margin-bottom: 16px;">
+              <small>Registered Email</small>
+              <strong>{{ student.email }}</strong>
+            </div>
+
+            <form method="POST" action="{{ url_for('change_password') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div class="pro-form-grid">
+                <div class="pro-field pro-form-full">
+                  <label>Current Password</label>
+                  <input type="password" name="current_password" required autocomplete="current-password" />
+                </div>
+                <div class="pro-field">
+                  <label>New Password (min 8 chars)</label>
+                  <input type="password" name="new_password" minlength="8" required autocomplete="new-password" />
+                </div>
+                <div class="pro-field">
+                  <label>Confirm New Password</label>
+                  <input type="password" name="confirm_password" minlength="8" required autocomplete="new-password" />
+                </div>
+                <div class="pro-field pro-form-full">
+                  <button type="submit" class="pro-btn primary" style="width:100%; padding:13px; font-size:15px;">
+                    Update Password
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth_hud.js') }}"></script>
+    <script>
+      const tabs = document.querySelectorAll(".pro-tab");
+      const panes = {
+        overview: document.getElementById("pane-overview"),
+        edit: document.getElementById("pane-edit"),
+        security: document.getElementById("pane-security"),
+      };
+
+      tabs.forEach((t) => {
+        t.addEventListener("click", () => {
+          tabs.forEach((b) => b.classList.remove("active"));
+          t.classList.add("active");
+          const activeTab = t.dataset.tab;
+          Object.entries(panes).forEach(([key, pane]) => {
+            pane?.classList.toggle("hidden-pane", key !== activeTab);
+          });
+        });
+      });
+
+      const avatarFileInput = document.getElementById("avatarFileInput");
+      const bannerFileInput = document.getElementById("bannerFileInput");
+      const liveAvatar = document.getElementById("liveAvatar");
+      const liveBanner = document.getElementById("liveBanner");
+
+      avatarFileInput?.addEventListener("change", () => {
+        const file = avatarFileInput.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        liveAvatar.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Avatar preview";
+        liveAvatar.appendChild(img);
+      });
+
+      bannerFileInput?.addEventListener("change", () => {
+        const file = bannerFileInput.files?.[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        liveBanner.style.backgroundImage = `url("${url}")`;
+      });
+
+      const fName = document.getElementById("fName");
+      const fStatus = document.getElementById("fStatus");
+      const fTagline = document.getElementById("fTagline");
+      const fUni = document.getElementById("fUni");
+      const fCourse = document.getElementById("fCourse");
+      const fBranch = document.getElementById("fBranch");
+      const fYear = document.getElementById("fYear");
+      const fSemester = document.getElementById("fSemester");
+      const fGithub = document.getElementById("fGithub");
+      const fLinkedin = document.getElementById("fLinkedin");
+      const fInterests = document.getElementById("fInterests");
+      const socialLinksEl = document.getElementById("socialLinks");
+
+      function safeHttpUrl(raw) {
+        try {
+          const parsed = new URL(raw);
+          return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function addSocialPill(label, rawUrl) {
+        const href = safeHttpUrl(rawUrl);
+        if (!href) return;
+        const a = document.createElement("a");
+        a.className = "social-link-pill";
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = label;
+        socialLinksEl.appendChild(a);
+      }
+
+      function updateUI() {
+        const name = fName.value.trim() || "Student";
+        const uni = fUni.value.trim() || "University";
+        const course = fCourse.value.trim() || "Course";
+        const branch = fBranch.value.trim();
+        const year = fYear.value.trim();
+        const semester = fSemester?.value.trim() || "Semester 1";
+        const tagline = fTagline.value.trim();
+        const status = fStatus.value.trim();
+        const interests = fInterests.value.trim();
+
+        document.getElementById("liveName").textContent = name;
+        document.getElementById("liveStatus").textContent = status;
+        document.getElementById("liveTagline").textContent =
+          tagline || "Student creator · Building skills, projects & academic momentum.";
+        document.getElementById("liveSubline").textContent = `${uni} · ${course}`;
+
+        if (!liveAvatar.querySelector("img")) {
+          liveAvatar.textContent = name[0].toUpperCase();
+        }
+
+        document.getElementById("chipUni").textContent = `🏛️ ${uni}`;
+        document.getElementById("chipCourse").textContent = `🎓 ${course}`;
+        document.getElementById("chipBranch").textContent = `🔬 ${branch || "General Track"}`;
+        document.getElementById("chipYear").textContent = `📅 ${year || "Year Not Set"} · ${semester}`;
+
+        document.getElementById("tileUni").textContent = uni;
+        document.getElementById("tileCourse").textContent = course;
+        document.getElementById("tileBranch").textContent = branch || "Not specified yet";
+        document.getElementById("tileYear").textContent = `${year || "Not specified yet"} · ${semester}`;
+        document.getElementById("tileInterests").textContent =
+          interests || "Add your interests, goals, coding stack, or research focus in Edit Profile & Media.";
+
+        socialLinksEl.innerHTML = "";
+        addSocialPill("↗ GitHub", fGithub.value.trim());
+        addSocialPill("↗ LinkedIn", fLinkedin.value.trim());
+
+        const fields = [name, uni, course, branch, year, tagline, interests, fGithub.value.trim() || fLinkedin.value.trim()];
+        const filled = fields.filter(Boolean).length;
+        const pct = Math.round((filled / fields.length) * 100);
+        document.getElementById("completenessPct").textContent = `${pct}%`;
+        document.getElementById("completenessBar").style.width = `${pct}%`;
+      }
+
+      [fName, fStatus, fTagline, fUni, fCourse, fBranch, fYear, fSemester, fGithub, fLinkedin, fInterests].forEach(
+        (el) => el?.addEventListener("input", updateUI)
+      );
+      updateUI();
+
+      document.getElementById("copySummaryBtn")?.addEventListener("click", async () => {
+        const text = `${fName.value.trim()} (${fStatus.value}) — ${fCourse.value.trim()} @ ${fUni.value.trim()} | ${fTagline.value.trim()}`;
+        const btn = document.getElementById("copySummaryBtn");
+        try {
+          await navigator.clipboard.writeText(text);
+          if (btn) {
+            btn.textContent = "Copied ✓";
+            setTimeout(() => (btn.textContent = "Copy Bio"), 1800);
+          }
+        } catch (_) {}
+      });
+    </script>
+  </body>
+</html>

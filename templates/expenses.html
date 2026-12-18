@@ -1,0 +1,160 @@
+{% extends "base_app.html" %}
+
+{% block title %}Expenses &amp; Budget | CampusFlow{% endblock %}
+{% block page_label %}STUDENT FINANCES{% endblock %}
+{% block page_heading %}Expenses &amp; Budget{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>{{ currency }}</span>
+      <p>Monthly Budget</p>
+      <h2>{{ currency }}{{ "%.0f"|format(budget) }}</h2>
+      <small>For {{ selected_month }}</small>
+    </div>
+
+    <div class="stat-card">
+      <span>💸</span>
+      <p>Spent This Month</p>
+      <h2>{{ currency }}{{ "%.2f"|format(total_expense) }}</h2>
+      <small>{{ budget_pct }}% of budget used</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🛡️</span>
+      <p>Remaining Budget</p>
+      <h2>{{ currency }}{{ "%.2f"|format(remaining) }}</h2>
+      <small>{% if remaining < 0 %}Over budget!{% else %}Available this month{% endif %}</small>
+    </div>
+
+    <div class="stat-card">
+      <span>💰</span>
+      <p>Allowance / Income</p>
+      <h2>{{ currency }}{{ "%.2f"|format(total_income) }}</h2>
+      <small>Recorded in {{ selected_month }}</small>
+    </div>
+  </section>
+
+  <!-- BUDGET BAR + BREAKDOWN -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading" style="flex-wrap:wrap;">
+      <div>
+        <h3>Monthly Budget Utilization ({{ selected_month }})</h3>
+        <p class="muted" style="font-size:13px;">
+          {{ currency }}{{ "%.2f"|format(total_expense) }} spent of {{ currency }}{{ "%.0f"|format(budget) }}
+        </p>
+      </div>
+
+      <form action="{{ url_for('update_budget') }}" method="POST" class="inline-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input name="currency_symbol" value="{{ currency }}" maxlength="4" style="width:60px;" title="Currency symbol" />
+        <input type="number" step="50" min="0" name="monthly_budget" value="{{ budget }}" style="width:130px;" />
+        <button type="submit" class="btn-primary">Update Budget</button>
+      </form>
+    </div>
+
+    <div class="progress-track" style="margin-top: 14px;">
+      <div class="progress-fill" data-pct="{{ budget_pct }}"></div>
+    </div>
+
+    {% if category_breakdown %}
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top: 14px;">
+        {% for item in category_breakdown %}
+          <span class="pill">{{ item.category }}: {{ currency }}{{ "%.2f"|format(item.amount) }} ({{ item.pct }}%)</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="module-grid-2">
+    <!-- ADD ENTRY -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Record Expense / Income</h3>
+        <span>Keep track of campus spending</span>
+      </div>
+
+      <form action="{{ url_for('add_expense') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Title *</label>
+          <input name="title" placeholder="e.g. Mess Meal / Textbook" required />
+        </div>
+        <div class="field-group">
+          <label>Amount ({{ currency }}) *</label>
+          <input type="number" step="0.01" min="0.01" name="amount" placeholder="150" required />
+        </div>
+        <div class="field-group">
+          <label>Type</label>
+          <select name="entry_type">
+            <option value="Expense" selected>Expense</option>
+            <option value="Income">Income / Allowance</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select name="category">
+            <option>Food</option>
+            <option>Books &amp; Supplies</option>
+            <option>Hostel &amp; Rent</option>
+            <option>Transport</option>
+            <option>Subscriptions</option>
+            <option>Allowance</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Date *</label>
+          <input type="date" name="expense_date" value="{{ today_date }}" required />
+        </div>
+        <div class="field-group">
+          <label>Notes</label>
+          <input name="notes" placeholder="Optional note" />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Record Transaction</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- TRANSACTION LIST -->
+    <div class="panel">
+      <div class="panel-heading" style="flex-wrap:wrap;">
+        <h3>Transactions</h3>
+        <form method="GET" action="{{ url_for('expenses') }}" class="inline-form" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="month" name="month" value="{{ selected_month }}" style="height:36px;" />
+          <select name="category" style="height:36px;">
+            <option value="all">All Categories</option>
+            {% for cat in ["Food", "Books & Supplies", "Hostel & Rent", "Transport", "Subscriptions", "Allowance", "Other"] %}
+              <option value="{{ cat }}" {% if cat_filter == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-secondary" style="height:36px;">View</button>
+        </form>
+      </div>
+
+      <div class="item-list">
+        {% for e in entries %}
+          <div class="item-card" style="padding:12px 14px;">
+            <div class="item-row">
+              <div>
+                <strong>{{ e.title }}</strong>
+                <span class="pill {% if e.entry_type == 'Income' %}green{% else %}rose{% endif %}">
+                  {% if e.entry_type == 'Income' %}+{% else %}-{% endif %}{{ currency }}{{ "%.2f"|format(e.amount) }}
+                </span>
+                <span class="pill">{{ e.category }}</span>
+              </div>
+              <form action="{{ url_for('delete_expense', expense_id=e.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete transaction">✕</button>
+              </form>
+            </div>
+            <small class="muted">📅 {{ e.expense_date }}{% if e.notes %} · {{ e.notes }}{% endif %}</small>
+          </div>
+        {% else %}
+          <div class="empty-state">No transactions recorded for {{ selected_month }}.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusFlow Login</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="{{ url_for('home') }}">CampusFlow<span>.</span></a>
+      <div class="nav-actions">
+        <a href="{{ url_for('register') }}" class="nav-link-btn">Register</a>
+        <button id="themeToggle" class="theme-button" aria-label="Toggle Theme">☀ / ☾</button>
+      </div>
+    </header>
+
+    <main class="setup-container">
+      <h1>Welcome back!</h1>
+      <p>Log in to continue your CampusFlow journey.</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+          <div class="auth-flash">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <label for="email">Email address</label>
+        <input id="email" type="email" name="email" required autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required autocomplete="current-password" />
+
+        <button type="submit">Log In</button>
+      </form>
+
+      <p class="auth-footer-link">
+        New to CampusFlow?
+        <a href="{{ url_for('register') }}">Create an account</a>
+      </p>
+    </main>
+    <script src="{{ url_for('static', filename='js/auth_hud.js') }}"></script>
+  </body>
+</html>

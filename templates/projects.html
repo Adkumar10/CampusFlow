@@ -1,0 +1,158 @@
+{% extends "base_app.html" %}
+
+{% block title %}Projects &amp; Lab | CampusFlow{% endblock %}
+{% block page_label %}BUILDS, REPOS &amp; RESEARCH{% endblock %}
+{% block page_heading %}Projects &amp; Lab{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>⌘</span>
+      <p>Total Projects</p>
+      <h2 data-count="{{ total_projects }}">{{ total_projects }}</h2>
+      <small>Builds &amp; research logs</small>
+    </div>
+
+    <div class="stat-card">
+      <span>✅</span>
+      <p>Completed</p>
+      <h2 data-count="{{ completed_projects }}">{{ completed_projects }}</h2>
+      <small>Shipped or published</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🧪</span>
+      <p>In Progress</p>
+      <h2>{{ total_projects - completed_projects }}</h2>
+      <small>Active development</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🔬</span>
+      <p>Focus Track</p>
+      <h2>{{ student.branch or 'Engineering' }}</h2>
+      <small>Portfolio workspace</small>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Add Project or Lab Research</h3>
+      <span>Track builds, experiments &amp; repos</span>
+    </div>
+
+    <form action="{{ url_for('add_project') }}" method="POST" class="module-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="field-group">
+        <label>Project / Experiment Title *</label>
+        <input name="title" placeholder="e.g. CampusFlow Smart Workspace" required />
+      </div>
+      <div class="field-group">
+        <label>Type</label>
+        <select name="project_type">
+          <option>Project</option>
+          <option>Lab Research</option>
+          <option>Hackathon Build</option>
+          <option>Course Capstone</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Status</label>
+        <select name="status">
+          <option>Idea</option>
+          <option selected>In Progress</option>
+          <option>Testing</option>
+          <option>Completed</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Completion %</label>
+        <input type="number" min="0" max="100" name="progress" value="30" />
+      </div>
+      <div class="field-group">
+        <label>Tech Stack / Tools</label>
+        <input name="tech_stack" placeholder="Python, Flask, SQLite, JS" />
+      </div>
+      <div class="field-group">
+        <label>Repository URL (https://...)</label>
+        <input type="url" name="repo_url" placeholder="https://github.com/..." />
+      </div>
+      <div class="field-group full-span">
+        <label>Live Demo / Paper URL (https://...)</label>
+        <input type="url" name="demo_url" placeholder="https://..." />
+      </div>
+      <div class="field-group full-span">
+        <label>Description / Experiment Notes</label>
+        <textarea name="description" rows="3" placeholder="Architecture, hypothesis, key features..."></textarea>
+      </div>
+      <div class="full-span">
+        <button type="submit" class="btn-primary" style="width:100%;">+ Add Project</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading" style="flex-wrap: wrap;">
+      <h3>Your Projects</h3>
+      <div class="filter-pills">
+        <a href="{{ url_for('projects') }}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">All</a>
+        {% for st in ["Idea", "In Progress", "Testing", "Completed"] %}
+          <a href="{{ url_for('projects', status=st) }}" class="filter-pill {% if status_filter == st %}active{% endif %}">{{ st }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="module-grid-2" style="margin-top: 14px;">
+      {% for p in projects %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>{{ p.title }}</strong>
+              <span class="pill">{{ p.project_type }}</span>
+              <span class="pill {% if p.status == 'Completed' %}green{% elif p.status == 'Testing' %}amber{% else %}cyan{% endif %}">{{ p.status }}</span>
+            </div>
+            <form action="{{ url_for('delete_project', project_id=p.id) }}" method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn-danger-sm" title="Delete project">✕</button>
+            </form>
+          </div>
+
+          {% if p.tech_stack %}<small class="muted">Stack: {{ p.tech_stack }}</small>{% endif %}
+          {% if p.description %}<p class="muted" style="font-size:13px; line-height:1.5;">{{ p.description }}</p>{% endif %}
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+              <span class="muted">Progress</span>
+              <strong>{{ p.progress }}%</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-pct="{{ p.progress }}"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            {% if p.repo_url %}
+              <a href="{{ p.repo_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">Repo ↗</a>
+            {% endif %}
+            {% if p.demo_url %}
+              <a href="{{ p.demo_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">Demo ↗</a>
+            {% endif %}
+          </div>
+
+          <form action="{{ url_for('update_project', project_id=p.id) }}" method="POST" class="inline-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid rgba(148,163,184,0.12);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <select name="status" style="height:34px;">
+              {% for st in ["Idea", "In Progress", "Testing", "Completed"] %}
+                <option value="{{ st }}" {% if p.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+            <input type="number" min="0" max="100" name="progress" value="{{ p.progress }}" style="width:76px; height:34px;" />
+            <button type="submit" class="btn-secondary" style="height:34px;">Update</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="empty-state" style="grid-column:1 / -1;">No projects matching this filter yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

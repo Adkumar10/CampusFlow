@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: campusflow
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    healthCheckPath: /health
+    envVars:
+      - key: CAMPUSFLOW_SECRET_KEY
+        generateValue: true
+      - key: CAMPUSFLOW_SECURE_COOKIES
+        value: "true"
+      - key: CAMPUSFLOW_DB_PATH
+        value: /var/data/campusflow.db
+    disk:
+      name: campusflow-data
+      mountPath: /var/data
+      sizeGB: 1

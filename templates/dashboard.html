@@ -1,0 +1,297 @@
+{% extends "base_app.html" %}
+
+{% block title %}CampusFlow | Dashboard{% endblock %}
+{% block page_label %}YOUR PERSONAL WORKSPACE{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+  <section class="greeting">
+    <div>
+      <h1>Welcome back, {{ student.name }}!</h1>
+      <p>
+        {{ student.university }} · {{ student.course }}
+        {% if live_cpi is not none %} · Live CPI: <strong>{{ "%.2f"|format(live_cpi) }}</strong>{% endif %}
+      </p>
+    </div>
+
+    <div class="date-card" id="todayDate"></div>
+  </section>
+
+  <!-- STATISTICS -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <span>🎓</span>
+      <p>Current Semester</p>
+      <h2>{{ current_semester_label }}</h2>
+      <small>
+        {% if live_cpi is not none %}
+          Live CPI {{ "%.2f"|format(live_cpi) }} · Target {{ "%.2f"|format(target_cpi) }}
+        {% else %}
+          Target CPI {{ "%.2f"|format(target_cpi) }}
+        {% endif %}
+      </small>
+    </div>
+
+    <div class="stat-card">
+      <span>📚</span>
+      <p>Active Courses</p>
+      <h2 data-count="{{ '%02d'|format(active_courses_count) }}">{{ "%02d"|format(active_courses_count) }}</h2>
+      <small>{{ courses|length }} total courses logged</small>
+    </div>
+
+    <div class="stat-card">
+      <span>✓</span>
+      <p>Tasks Completed</p>
+      <h2 id="completedTasksCount" data-count="{{ '%02d'|format(completed_tasks) }}">{{ "%02d"|format(completed_tasks) }}</h2>
+      <small>of {{ total_tasks }} total tasks</small>
+    </div>
+
+    <div class="stat-card">
+      <span>⚡</span>
+      <p>Study Hours</p>
+      <h2 data-count="{{ weekly_study_hours }}">{{ weekly_study_hours }}</h2>
+      <small>This week · {{ student.currency_symbol or '₹' }}{{ "%.0f"|format(month_spend) }} spent this month</small>
+    </div>
+  </section>
+
+  <!-- CURRENT SEMESTER GOAL & MILESTONE CHECKLIST -->
+  <section class="panel semester-goal-panel" id="semesterGoalPanel" data-csrf="{{ csrf_token() }}">
+    <div class="goal-top-row">
+      <div>
+        <span class="handwriting-accent">semester target &amp; gap analysis</span>
+        <h3 class="goal-heading">{{ current_semester_label }} · Goal Tracker</h3>
+        <p class="goal-subtitle">
+          Target CPI: <strong>{{ "%.2f"|format(target_cpi) }}</strong>
+          {% if live_cpi is not none %}
+            <span class="goal-sep">•</span>
+            Current CPI: <strong>{{ "%.2f"|format(live_cpi) }}</strong>
+            <span class="goal-sep">•</span>
+            Gap: <strong class="goal-gap-highlight">{{ "+%.2f"|format(cpi_gap) if cpi_gap > 0 else "Target Met" }}</strong>
+            {% if required_spi is not none and cpi_gap > 0 %}
+              <span class="goal-sep">•</span>
+              Needed SPI: <strong>{{ "%.2f"|format(required_spi) }}</strong>
+            {% endif %}
+          {% else %}
+            <span class="goal-sep">•</span>
+            <a href="{{ url_for('academics') }}" class="handwriting-accent goal-inline-note">Add graded courses in Academics to compute live CPI gap →</a>
+          {% endif %}
+        </p>
+      </div>
+
+      <form action="{{ url_for('update_semester_goal') }}" method="POST" class="goal-target-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="/dashboard" />
+        <input
+          type="text"
+          name="current_semester"
+          value="{{ current_semester_label }}"
+          placeholder="Semester"
+          class="goal-input-sem"
+          required
+        />
+        <input
+          type="number"
+          step="0.05"
+          min="0"
+          max="10"
+          name="target_cpi"
+          value="{{ target_cpi }}"
+          placeholder="Target CPI"
+          class="goal-input-cpi"
+          required
+        />
+        <button type="submit" class="goal-btn-primary">Update Target</button>
+      </form>
+    </div>
+
+    <div class="goal-progress-block">
+      <div class="goal-progress-meta">
+        <span class="goal-progress-label">
+          Milestone Completion <span class="handwriting-accent goal-inline-note" id="goalInlineSummary">({{ completed_goal_tasks }} of {{ total_goal_tasks }} checked)</span>
+        </span>
+        <strong class="goal-pct-value" id="goalPctLabel">{{ goal_completion_pct }}%</strong>
+        <span id="goalCompletedCount" hidden>{{ completed_goal_tasks }}</span>
+        <span id="goalTotalCount" hidden>{{ total_goal_tasks }}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="goalProgressBar" data-pct="{{ goal_completion_pct }}"></div>
+      </div>
+    </div>
+
+    <form action="{{ url_for('add_semester_goal_task') }}" method="POST" class="goal-task-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="next" value="/dashboard" />
+      <input
+        type="text"
+        name="title"
+        placeholder="Milestone title (e.g. Complete Lab 3)"
+        class="goal-input-title"
+        required
+      />
+      <input
+        type="text"
+        name="description"
+        placeholder="Short description or target note"
+        class="goal-input-desc"
+      />
+      <button type="submit" class="goal-btn-primary">+ Add Milestone</button>
+    </form>
+
+    <div class="goal-task-list" id="goalTaskList">
+      {% for gt in goal_tasks %}
+        <div class="goal-task-item {% if gt.is_completed %}completed{% endif %}" data-goal-task-id="{{ gt.id }}">
+          <button type="button" class="goal-check-btn" aria-label="Toggle milestone">
+            {% if gt.is_completed %}✓{% endif %}
+          </button>
+          <div class="goal-task-copy">
+            <strong class="goal-task-title">{{ gt.title }}</strong>
+            {% if gt.description %}
+              <p class="goal-task-desc">{{ gt.description }}</p>
+            {% endif %}
+          </div>
+          <form action="{{ url_for('delete_semester_goal_task', goal_task_id=gt.id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next" value="/dashboard" />
+            <button type="submit" class="goal-del-btn" title="Remove milestone">✕</button>
+          </form>
+        </div>
+      {% else %}
+        <p class="goal-empty-note">
+          No milestones added yet. Add tasks with descriptions above to track progress toward your {{ "%.2f"|format(target_cpi) }} CPI target.
+        </p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- CONTENT GRID -->
+  <section class="content-grid">
+    <div class="panel progress-panel">
+      <div class="panel-heading">
+        <h3>Academic Overview</h3>
+        <a href="{{ url_for('academics') }}">Open Academics →</a>
+      </div>
+
+      <p class="muted">Real-time semester progress across milestones, tasks, and courses.</p>
+
+      <div class="progress-info">
+        <strong>{{ current_semester_label }} momentum</strong>
+        <strong>{{ academic_progress_pct }}%</strong>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" data-pct="{{ academic_progress_pct }}"></div>
+      </div>
+
+      <div class="academic-orbit-wrap">
+        <div class="orbit-ring">
+          <div class="orbit-core">{{ academic_progress_pct }}%</div>
+        </div>
+        <div>
+          <strong style="font-size:15px;">Your Academic Journey</strong>
+          <p class="muted" style="font-size:12px; margin-top:4px;">
+            {% if upcoming_exams %}
+              Next exam: <strong>{{ upcoming_exams[0].title }}</strong> ({{ upcoming_exams[0].exam_date }})
+            {% else %}
+              No upcoming exams scheduled. Add dates in <a href="{{ url_for('vault') }}" style="color:#38bdf8;">Semester Vault</a>.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel tasks-panel" id="tasksPanel" data-csrf="{{ csrf_token() }}">
+      <div class="panel-heading">
+        <h3>Upcoming Tasks</h3>
+        <a href="{{ url_for('productivity') }}">Manage all →</a>
+      </div>
+
+      <form action="{{ url_for('add_task') }}" method="POST" class="quick-task-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="/dashboard" />
+        <input type="text" name="title" placeholder="Quick add task..." required />
+        <select name="category">
+          <option>Academic task</option>
+          <option>Study session</option>
+          <option>Project deadline</option>
+          <option>Personal</option>
+        </select>
+        <button type="submit" class="btn-primary">Add</button>
+      </form>
+
+      <div style="margin-top: 10px;">
+        {% for task in tasks[:5] %}
+          <div class="task {% if task.is_completed %}completed{% endif %}" data-task-id="{{ task.id }}">
+            <button type="button" class="task-check-btn" aria-label="Toggle task">
+              {% if task.is_completed %}✓{% endif %}
+            </button>
+            <div class="task-body">
+              <strong>{{ task.title }}</strong>
+              <small>{{ task.category }}{% if task.due_date %} · Due {{ task.due_date }}{% endif %}</small>
+            </div>
+            <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="next" value="/dashboard" />
+              <button type="submit" class="btn-danger-sm" title="Delete task">✕</button>
+            </form>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            No tasks yet. Add your first academic task above or open <a href="{{ url_for('productivity') }}" style="color:#38bdf8;">Productivity</a>.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- RECOMMENDED FOR YOU -->
+  <section class="recommendations">
+    <div class="recommendation-heading">
+      <div>
+        <h3>Recommended for you</h3>
+        <p class="muted" style="font-size: 13px;">Suggestions based on your interests — click any module to open it</p>
+      </div>
+      <span class="recommendation-tag">PERSONALISED</span>
+    </div>
+
+    <div class="recommendation-grid">
+      {% for module in recommendations %}
+        <a href="{{ url_for(module.endpoint) }}" class="recommendation-card">
+          <h4>{{ module.name }}</h4>
+          <p>{{ module.description }}</p>
+          <span>Open {{ module.badge }} →</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- QUICK ACCESS -->
+  <section class="quick-section">
+    <h3>Explore your workspace</h3>
+
+    <div class="quick-grid">
+      <a href="{{ url_for('documents') }}" class="quick-card">
+        <span>📁</span>
+        <h4>Document Library</h4>
+        <p>Upload files and keep study notes organised.</p>
+      </a>
+
+      <a href="{{ url_for('academics') }}" class="quick-card">
+        <span>📊</span>
+        <h4>Academics &amp; CPI</h4>
+        <p>Track semesters, grades, and attendance.</p>
+      </a>
+
+      <a href="{{ url_for('skills') }}" class="quick-card">
+        <span>🧠</span>
+        <h4>Skills &amp; Achievements</h4>
+        <p>Monitor skill growth and certificates.</p>
+      </a>
+
+      <a href="{{ url_for('projects') }}" class="quick-card">
+        <span>⌘</span>
+        <h4>Projects &amp; Lab</h4>
+        <p>Track builds, tech stacks, and research logs.</p>
+      </a>
+    </div>
+  </section>
+{% endblock %}

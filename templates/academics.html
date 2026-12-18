@@ -1,0 +1,263 @@
+{% extends "base_app.html" %}
+
+{% block title %}Academics | CampusFlow{% endblock %}
+{% block page_label %}ACADEMIC COMMAND CENTER{% endblock %}
+{% block page_heading %}Academics &amp; CPI{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>🎓</span>
+      <p>Live CPI</p>
+      <h2>{{ "%.2f"|format(cpi_stats.live_cpi) if cpi_stats.live_cpi is not none else "—" }}</h2>
+      <small>Target: {{ "%.2f"|format(target_cpi) }}</small>
+    </div>
+
+    <div class="stat-card">
+      <span>📈</span>
+      <p>CPI Gap</p>
+      <h2>{{ "+%.2f"|format(cpi_stats.cpi_gap) if cpi_stats.cpi_gap is not none and cpi_stats.cpi_gap > 0 else ("Met" if cpi_stats.live_cpi is not none else "—") }}</h2>
+      <small>
+        {% if cpi_stats.required_spi is not none %}
+          Need {{ "%.2f"|format(cpi_stats.required_spi) }} SPI on {{ cpi_stats.ongoing_credits }} ongoing cr.
+        {% else %}
+          Across {{ cpi_stats.graded_credits }} graded credits
+        {% endif %}
+      </small>
+    </div>
+
+    <div class="stat-card">
+      <span>📚</span>
+      <p>Graded Credits</p>
+      <h2>{{ cpi_stats.graded_credits }}</h2>
+      <small>{{ cpi_stats.ongoing_credits }} ongoing credits</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🗓️</span>
+      <p>Active Semester</p>
+      <h2>{{ student.current_semester or 'Semester 2' }}</h2>
+      <small>{{ semesters|length }} semesters tracked</small>
+    </div>
+  </section>
+
+  <section class="module-grid-2">
+    <!-- ADD COURSE -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Add Course / Subject</h3>
+        <span>Counts toward CPI &amp; Attendance</span>
+      </div>
+
+      <form action="{{ url_for('add_course') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="/academics{% if selected_sem %}?semester={{ selected_sem }}{% endif %}" />
+
+        <div class="field-group">
+          <label>Course Name *</label>
+          <input name="course_name" placeholder="e.g. Data Structures" required />
+        </div>
+
+        <div class="field-group">
+          <label>Course Code</label>
+          <input name="course_code" placeholder="e.g. CS201" />
+        </div>
+
+        <div class="field-group">
+          <label>Semester</label>
+          <input name="semester_label" value="{{ selected_sem or student.current_semester or 'Semester 2' }}" />
+        </div>
+
+        <div class="field-group">
+          <label>Instructor</label>
+          <input name="instructor" placeholder="Prof. Sharma" />
+        </div>
+
+        <div class="field-group">
+          <label>Credits *</label>
+          <input type="number" step="0.5" min="0.5" max="20" name="credits" value="4.0" required />
+        </div>
+
+        <div class="field-group">
+          <label>Grade Points (0–10) *</label>
+          <input type="number" step="0.1" min="0" max="10" name="grade_points" value="9.0" required />
+        </div>
+
+        <div class="field-group">
+          <label>Course Status</label>
+          <select name="status">
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed" selected>Completed</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Include in Live CPI?</label>
+          <select name="is_graded">
+            <option value="1" selected>Yes (Graded)</option>
+            <option value="0">No (Ongoing / Un-graded)</option>
+          </select>
+        </div>
+
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width: 100%;">+ Save Course</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- SEMESTERS & SPI BREAKDOWN -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Semesters &amp; SPI Breakdown</h3>
+        <span>Manage academic terms</span>
+      </div>
+
+      <form action="{{ url_for('add_semester') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Semester Name *</label>
+          <input name="semester_name" placeholder="e.g. Semester 3" required />
+        </div>
+        <div class="field-group">
+          <label>Academic Year</label>
+          <input name="academic_year" placeholder="e.g. 2026-27" />
+        </div>
+        <div class="field-group full-span">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" name="is_current" value="1" style="width:auto; height:auto;" />
+            Set as current active semester
+          </label>
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width: 100%;">+ Add Semester</button>
+        </div>
+      </form>
+
+      <div class="item-list">
+        {% for sem in semesters %}
+          <div class="item-card">
+            <div class="item-row">
+              <div>
+                <strong>{{ sem.semester_name }}</strong>
+                {% if sem.academic_year %}<small class="muted"> · {{ sem.academic_year }}</small>{% endif %}
+                {% if sem.is_current %}<span class="pill cyan" style="margin-left:6px;">Active</span>{% endif %}
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                {% if not sem.is_current %}
+                  <form action="{{ url_for('activate_semester', semester_id=sem.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn-secondary">Set Active</button>
+                  </form>
+                {% endif %}
+                <form action="{{ url_for('delete_semester', semester_id=sem.id) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn-danger-sm" title="Delete semester">✕</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+
+        {% if cpi_stats.semester_spi %}
+          <div class="item-card">
+            <strong style="font-size: 13px;">Semester SPI Summary</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+              {% for s in cpi_stats.semester_spi %}
+                <span class="pill">{{ s.semester }}: {{ "%.2f"|format(s.spi) }} ({{ s.credits }} cr)</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSE LIST & ATTENDANCE -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading" style="flex-wrap: wrap;">
+      <div>
+        <h3>Courses &amp; Attendance Tracker</h3>
+        <p class="muted" style="font-size: 13px;">Update grades, credits, or log daily class attendance (75% threshold highlighted)</p>
+      </div>
+
+      <div class="filter-pills">
+        <a href="{{ url_for('academics') }}" class="filter-pill {% if not selected_sem %}active{% endif %}">All Semesters</a>
+        {% for sem in semesters %}
+          <a href="{{ url_for('academics', semester=sem.semester_name) }}" class="filter-pill {% if selected_sem == sem.semester_name %}active{% endif %}">{{ sem.semester_name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="item-list">
+      {% for c in courses %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>{{ c.course_name }}</strong>
+              {% if c.course_code %}<span class="pill">{{ c.course_code }}</span>{% endif %}
+              <span class="pill cyan">{{ c.semester_label or 'General' }}</span>
+              <span class="pill {% if c.is_graded %}green{% else %}amber{% endif %}">
+                {% if c.is_graded %}GP {{ "%.2f"|format(c.grade_points) }}{% else %}Ongoing{% endif %} · {{ c.credits }} cr
+              </span>
+              {% if c.instructor %}<small class="muted" style="display:inline; margin-left:6px;">{{ c.instructor }}</small>{% endif %}
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <!-- Attendance controls -->
+              <span class="pill {% if c.attendance_pct is not none and c.attendance_pct < 75 %}rose{% elif c.attendance_pct is not none %}green{% endif %}">
+                Attendance:
+                {% if c.attendance_pct is not none %}
+                  {{ c.attended_classes }}/{{ c.total_classes }} ({{ c.attendance_pct }}%)
+                {% else %}
+                  0/0
+                {% endif %}
+              </span>
+
+              <form action="{{ url_for('update_attendance', course_id=c.id) }}" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="next" value="/academics{% if selected_sem %}?semester={{ selected_sem }}{% endif %}" />
+                <input type="hidden" name="action" value="present" />
+                <button type="submit" class="btn-secondary">+ Present</button>
+              </form>
+
+              <form action="{{ url_for('update_attendance', course_id=c.id) }}" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="next" value="/academics{% if selected_sem %}?semester={{ selected_sem }}{% endif %}" />
+                <input type="hidden" name="action" value="absent" />
+                <button type="submit" class="btn-secondary">+ Absent</button>
+              </form>
+
+              <form action="{{ url_for('delete_course', course_id=c.id) }}" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="next" value="/academics{% if selected_sem %}?semester={{ selected_sem }}{% endif %}" />
+                <button type="submit" class="btn-danger-sm" title="Delete course">✕</button>
+              </form>
+            </div>
+          </div>
+
+          <form action="{{ url_for('update_course', course_id=c.id) }}" method="POST" class="inline-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:6px; border-top:1px solid rgba(148,163,184,0.12);">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next" value="/academics{% if selected_sem %}?semester={{ selected_sem }}{% endif %}" />
+            <label class="muted" style="font-size:12px;">Credits</label>
+            <input type="number" step="0.5" min="0.5" max="20" name="credits" value="{{ c.credits }}" style="width:82px; height:34px;" />
+            <label class="muted" style="font-size:12px;">Grade Pt</label>
+            <input type="number" step="0.1" min="0" max="10" name="grade_points" value="{{ c.grade_points }}" style="width:82px; height:34px;" />
+            <select name="status" style="height:34px;">
+              <option value="Ongoing" {% if c.status == 'Ongoing' %}selected{% endif %}>Ongoing</option>
+              <option value="Completed" {% if c.status != 'Ongoing' %}selected{% endif %}>Completed</option>
+            </select>
+            <select name="is_graded" style="height:34px;">
+              <option value="1" {% if c.is_graded %}selected{% endif %}>Include in CPI</option>
+              <option value="0" {% if not c.is_graded %}selected{% endif %}>Exclude</option>
+            </select>
+            <button type="submit" class="btn-secondary" style="height:34px;">Update</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          No courses recorded yet. Add your courses above to unlock live CPI calculations and attendance tracking.
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

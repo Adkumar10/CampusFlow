@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusFlow | Student Workspace</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="navbar">
+      <a class="brand" href="/">CampusFlow<span>.</span></a>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('login') }}" class="nav-link-btn">Log In</a>
+        <a href="{{ url_for('register') }}" class="nav-link-btn primary">Get Started</a>
+        <button id="themeToggle" class="theme-button" aria-label="Toggle Theme">☀ / ☾</button>
+      </div>
+    </header>
+
+    <main class="hero">
+      <div class="hero-content">
+        <div class="tag">YOUR PERSONAL STUDENT WORKSPACE</div>
+
+        <h1>
+          Your student life.<br />
+          <span>Under one roof.</span>
+        </h1>
+
+        <p>
+          Manage your academics, CPI targets, semester timetable, study documents,
+          projects, focus sessions, career applications, and student budget through one organised platform.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="{{ url_for('register') }}" class="primary-button">Create Free Workspace →</a>
+          <a href="{{ url_for('login') }}" class="secondary-button">Log In</a>
+        </div>
+      </div>
+
+      <section class="features" id="features">
+        <div class="feature-card">
+          <span>🎓</span>
+          <h3>Academics &amp; CPI</h3>
+          <p>Track semesters, graded courses, live CPI/SPI, target predictions, and attendance percentages.</p>
+        </div>
+
+        <div class="feature-card">
+          <span>▣</span>
+          <h3>Semester Vault</h3>
+          <p>Keep your weekly class timetable and upcoming exam countdowns organised in one view.</p>
+        </div>
+
+        <div class="feature-card">
+          <span>📁</span>
+          <h3>Documents &amp; Notes</h3>
+          <p>Upload notes, assignments, and certificates privately alongside pinned study notes.</p>
+        </div>
+
+        <div class="feature-card">
+          <span>◷</span>
+          <h3>Focus &amp; Tasks</h3>
+          <p>Stay on top of deadlines with priority task lists and an integrated Pomodoro focus timer.</p>
+        </div>
+
+        <div class="feature-card">
+          <span>⌘</span>
+          <h3>Skills &amp; Projects</h3>
+          <p>Log technical skills, hackathon achievements, engineering builds, and lab research logs.</p>
+        </div>
+
+        <div class="feature-card">
+          <span>₹</span>
+          <h3>Career &amp; Expenses</h3>
+          <p>Track internship pipelines and monitor monthly student spending against your budget.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/auth_hud.js') }}"></script>
+  </body>
+</html>

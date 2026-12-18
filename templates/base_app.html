@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{% block title %}CampusFlow{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/futuristic-upgrade.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <a href="{{ url_for('dashboard') }}" class="brand"
+          >CampusFlow<span>.</span></a
+        >
+        <p class="menu-heading">WORKSPACE</p>
+
+        <nav>
+          <a
+            href="{{ url_for('profile') }}"
+            class="nav-item {% if active_page == 'profile' %}active{% endif %}"
+            >♙ My Profile</a
+          >
+          <a
+            href="{{ url_for('dashboard') }}"
+            class="nav-item {% if active_page == 'overview' %}active{% endif %}"
+            >▦ Overview</a
+          >
+          <a
+            href="{{ url_for('academics') }}"
+            class="nav-item {% if active_page == 'academics' %}active{% endif %}"
+            >▤ Academics</a
+          >
+          <a
+            href="{{ url_for('vault') }}"
+            class="nav-item {% if active_page == 'vault' %}active{% endif %}"
+            >▣ Semester Vault</a
+          >
+          <a
+            href="{{ url_for('documents') }}"
+            class="nav-item {% if active_page == 'documents' %}active{% endif %}"
+            >▧ Documents</a
+          >
+          <a
+            href="{{ url_for('skills') }}"
+            class="nav-item {% if active_page == 'skills' %}active{% endif %}"
+            >◈ Skills &amp; Growth</a
+          >
+          <a
+            href="{{ url_for('projects') }}"
+            class="nav-item {% if active_page == 'projects' %}active{% endif %}"
+            >⌘ Projects</a
+          >
+          <a
+            href="{{ url_for('productivity') }}"
+            class="nav-item {% if active_page == 'productivity' %}active{% endif %}"
+            >◷ Productivity</a
+          >
+          <a
+            href="{{ url_for('career') }}"
+            class="nav-item {% if active_page == 'career' %}active{% endif %}"
+            >♧ Career</a
+          >
+          <a
+            href="{{ url_for('expenses') }}"
+            class="nav-item {% if active_page == 'expenses' %}active{% endif %}"
+            >{{ student.currency_symbol or '₹' }} Expenses</a
+          >
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="profile-avatar">
+            {% if student.avatar_filename %}
+            <img
+              src="{{ url_for('static', filename='uploads/' ~ student.avatar_filename) }}"
+              alt="{{ student.name }}"
+            />
+            {% else %} {{ (student.name[0]|upper) if student.name else 'S' }} {%
+            endif %}
+          </div>
+          <div>
+            <strong>{{ student.name }}</strong>
+            <small>{{ student.current_semester or 'Your workspace' }}</small>
+          </div>
+        </div>
+
+        <form action="{{ url_for('logout') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="logout-btn">Log Out</button>
+        </form>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        {% with flash_messages = get_flashed_messages() %} {% if flash_messages
+        %}
+        <div class="goal-toast-stack" id="goalToastStack">
+          {% for msg in flash_messages %}
+          <div class="goal-toast" role="status">
+            <span>{{ msg }}</span>
+            <button type="button" class="goal-toast-close" aria-label="Dismiss">
+              ✕
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <header class="topbar">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+            ☰
+          </button>
+
+          <div>
+            <p class="welcome-label">
+              {% block page_label %}YOUR PERSONAL WORKSPACE{% endblock %}
+            </p>
+            <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+          </div>
+
+          <div class="topbar-actions">
+            <button
+              class="theme-button"
+              id="themeToggle"
+              aria-label="Toggle Theme"
+            >
+              ☀ / ☾
+            </button>
+          </div>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer>
+          CampusFlow © 2026 · One platform. Every student. Every journey.
+        </footer>
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+instance/
+user_data/
+backups/
+static/uploads/*
+!static/uploads/.gitkeep
+.pytest_cache/
+# macOS
+.DS_Store
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3

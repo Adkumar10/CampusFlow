@@ -1,0 +1,150 @@
+{% extends "base_app.html" %}
+
+{% block title %}Career &amp; Opportunities | CampusFlow{% endblock %}
+{% block page_label %}INTERNSHIPS, ROLES &amp; SCHOLARSHIPS{% endblock %}
+{% block page_heading %}Career Tracker{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>♧</span>
+      <p>Total Tracked</p>
+      <h2 data-count="{{ total_apps }}">{{ total_apps }}</h2>
+      <small>Opportunities in pipeline</small>
+    </div>
+
+    <div class="stat-card">
+      <span>📤</span>
+      <p>Applied</p>
+      <h2 data-count="{{ counts['Applied'] }}">{{ counts['Applied'] }}</h2>
+      <small>{{ counts['Saved'] }} saved for later</small>
+    </div>
+
+    <div class="stat-card">
+      <span>💬</span>
+      <p>Interviews</p>
+      <h2 data-count="{{ counts['Interview'] }}">{{ counts['Interview'] }}</h2>
+      <small>Active interview stage</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🎉</span>
+      <p>Offers</p>
+      <h2 data-count="{{ counts['Offer'] }}">{{ counts['Offer'] }}</h2>
+      <small>Accepted / received</small>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Add Career Opportunity</h3>
+      <span>Internships, placements, fellowships &amp; scholarships</span>
+    </div>
+
+    <form action="{{ url_for('add_application') }}" method="POST" class="module-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="field-group">
+        <label>Role / Opportunity Title *</label>
+        <input name="role_title" placeholder="e.g. Software Engineering Intern" required />
+      </div>
+      <div class="field-group">
+        <label>Company / Organization *</label>
+        <input name="organization" placeholder="e.g. Google / Research Lab" required />
+      </div>
+      <div class="field-group">
+        <label>Type</label>
+        <select name="opportunity_type">
+          <option>Internship</option>
+          <option>Full-Time</option>
+          <option>Research</option>
+          <option>Scholarship</option>
+          <option>Fellowship</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Pipeline Stage</label>
+        <select name="status">
+          {% for st in statuses %}
+            <option value="{{ st }}">{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Deadline</label>
+        <input type="date" name="deadline" />
+      </div>
+      <div class="field-group">
+        <label>Location / Mode</label>
+        <input name="location" placeholder="Bengaluru / Remote" />
+      </div>
+      <div class="field-group full-span">
+        <label>Application Link (https://...)</label>
+        <input type="url" name="apply_url" placeholder="https://..." />
+      </div>
+      <div class="field-group full-span">
+        <label>Notes / Prep Checklist</label>
+        <input name="notes" placeholder="Referral contact, OA topics, interview dates..." />
+      </div>
+      <div class="full-span">
+        <button type="submit" class="btn-primary" style="width:100%;">+ Add to Career Pipeline</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading" style="flex-wrap:wrap;">
+      <h3>Application Pipeline</h3>
+      <div class="filter-pills">
+        <a href="{{ url_for('career') }}" class="filter-pill {% if status_filter == 'all' %}active{% endif %}">All</a>
+        {% for st in statuses %}
+          <a href="{{ url_for('career', status=st) }}" class="filter-pill {% if status_filter == st %}active{% endif %}">{{ st }} ({{ counts[st] }})</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="item-list">
+      {% for app_item in applications %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>{{ app_item.role_title }}</strong> · <span class="muted">{{ app_item.organization }}</span>
+              <span class="pill">{{ app_item.opportunity_type }}</span>
+              <span class="pill {% if app_item.status == 'Offer' %}green{% elif app_item.status == 'Interview' %}cyan{% elif app_item.status == 'Rejected' %}rose{% elif app_item.status == 'Applied' %}amber{% endif %}">
+                {{ app_item.status }}
+              </span>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              {% if app_item.apply_url %}
+                <a href="{{ app_item.apply_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">Link ↗</a>
+              {% endif %}
+
+              <form action="{{ url_for('update_application_status', app_id=app_item.id) }}" method="POST" class="inline-form" style="display:flex; gap:6px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <select name="status" style="height:34px;">
+                  {% for st in statuses %}
+                    <option value="{{ st }}" {% if app_item.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn-secondary" style="height:34px;">Move</button>
+              </form>
+
+              <form action="{{ url_for('delete_application', app_id=app_item.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete application">✕</button>
+              </form>
+            </div>
+          </div>
+
+          <small class="muted">
+            {% if app_item.location %}📍 {{ app_item.location }}{% endif %}
+            {% if app_item.deadline %} · 📅 Deadline: {{ app_item.deadline }}{% endif %}
+          </small>
+          {% if app_item.notes %}<p class="muted" style="font-size:13px;">{{ app_item.notes }}</p>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty-state">No applications in this stage yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base_app.html" %}
+
+{% block title %}Semester Vault | CampusFlow{% endblock %}
+{% block page_label %}TIMETABLE &amp; EXAM ARCHIVE{% endblock %}
+{% block page_heading %}Semester Vault{% endblock %}
+
+{% block content %}
+  <section class="module-grid-2">
+    <!-- ADD TIMETABLE SLOT -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Add Class / Lab Slot</h3>
+        <span>Weekly Schedule</span>
+      </div>
+
+      <form action="{{ url_for('add_timetable_entry') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Day of Week</label>
+          <select name="day_of_week">
+            {% for day in days_order %}
+              <option value="{{ day }}">{{ day }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Session Type</label>
+          <select name="entry_type">
+            <option>Lecture</option>
+            <option>Lab</option>
+            <option>Tutorial</option>
+            <option>Study Block</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Start Time *</label>
+          <input type="time" name="start_time" required value="09:00" />
+        </div>
+        <div class="field-group">
+          <label>End Time *</label>
+          <input type="time" name="end_time" required value="10:00" />
+        </div>
+        <div class="field-group">
+          <label>Course / Subject *</label>
+          <input name="course_name" placeholder="e.g. Operating Systems" required />
+        </div>
+        <div class="field-group">
+          <label>Room / Venue</label>
+          <input name="location" placeholder="e.g. Room 204 / Lab B" />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Add Timetable Slot</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ADD EXAM COUNTDOWN -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Schedule Exam / Assessment</h3>
+        <span>Countdown Tracker</span>
+      </div>
+
+      <form action="{{ url_for('add_exam') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Exam Title *</label>
+          <input name="title" placeholder="e.g. DBMS Mid-Semester" required />
+        </div>
+        <div class="field-group">
+          <label>Course</label>
+          <input name="course_name" placeholder="e.g. CS302" />
+        </div>
+        <div class="field-group">
+          <label>Exam Date *</label>
+          <input type="date" name="exam_date" required />
+        </div>
+        <div class="field-group">
+          <label>Time &amp; Venue</label>
+          <input name="venue" placeholder="10:00 AM · Main Hall" />
+        </div>
+        <div class="field-group full-span">
+          <label>Syllabus / Topics</label>
+          <input name="syllabus_notes" placeholder="Modules 1–3, normalization, B+ trees..." />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Add Exam Countdown</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- WEEKLY TIMETABLE VIEW -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Weekly Timetable</h3>
+      <span>{{ student.current_semester or 'Current Semester' }}</span>
+    </div>
+
+    <div class="timetable-grid">
+      {% for day in days_order %}
+        <div class="day-column">
+          <h4>{{ day }}</h4>
+          {% for slot in timetable_by_day[day] %}
+            <div class="item-card" style="margin-bottom:8px; padding:10px 12px;">
+              <div class="item-row">
+                <strong style="font-size:13px;">{{ slot.course_name }}</strong>
+                <form action="{{ url_for('delete_timetable_entry', entry_id=slot.id) }}" method="POST">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn-danger-sm" title="Remove slot">✕</button>
+                </form>
+              </div>
+              <small class="muted">{{ slot.start_time }} – {{ slot.end_time }} · {{ slot.entry_type }}</small>
+              {% if slot.location %}<small class="muted">📍 {{ slot.location }}</small>{% endif %}
+            </div>
+          {% else %}
+            <p class="muted" style="font-size:12px;">No classes scheduled</p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- EXAM COUNTDOWN LIST -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Exam Countdowns</h3>
+      <span>{{ exams|length }} exams tracked</span>
+    </div>
+
+    <div class="item-list">
+      {% for exam in exams %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong style="{% if exam.is_completed %}text-decoration:line-through; opacity:0.6;{% endif %}">
+                {{ exam.title }}
+              </strong>
+              {% if exam.course_name %}<span class="pill">{{ exam.course_name }}</span>{% endif %}
+              {% if not exam.is_completed and exam.days_left is not none %}
+                <span class="pill {% if exam.days_left <= 3 %}rose{% elif exam.days_left <= 10 %}amber{% else %}cyan{% endif %}">
+                  {% if exam.days_left > 0 %}{{ exam.days_left }} days left{% elif exam.days_left == 0 %}Today!{% else %}Passed{% endif %}
+                </span>
+              {% elif exam.is_completed %}
+                <span class="pill green">Completed</span>
+              {% endif %}
+            </div>
+            <div style="display:flex; gap:8px;">
+              <form action="{{ url_for('toggle_exam', exam_id=exam.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-secondary">
+                  {% if exam.is_completed %}Reopen{% else %}Mark Done{% endif %}
+                </button>
+              </form>
+              <form action="{{ url_for('delete_exam', exam_id=exam.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete exam">✕</button>
+              </form>
+            </div>
+          </div>
+          <small class="muted">📅 {{ exam.exam_date }}{% if exam.venue %} · 📍 {{ exam.venue }}{% endif %}</small>
+          {% if exam.syllabus_notes %}<p class="muted" style="font-size:12.5px;">{{ exam.syllabus_notes }}</p>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty-state">No exams scheduled yet. Add upcoming exams above to track countdowns.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

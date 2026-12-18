@@ -1,0 +1,211 @@
+{% extends "base_app.html" %}
+
+{% block title %}Skills &amp; Growth | CampusFlow{% endblock %}
+{% block page_label %}LEARNING &amp; MILESTONES{% endblock %}
+{% block page_heading %}Skills &amp; Achievements{% endblock %}
+
+{% block content %}
+  <section class="stats-grid" style="margin-top: 20px;">
+    <div class="stat-card">
+      <span>🧠</span>
+      <p>Skills Tracked</p>
+      <h2 data-count="{{ skills|length }}">{{ skills|length }}</h2>
+      <small>Across technical &amp; soft domains</small>
+    </div>
+
+    <div class="stat-card">
+      <span>📊</span>
+      <p>Average Mastery</p>
+      <h2>{{ avg_proficiency }}%</h2>
+      <small>Adjust sliders anytime</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🏆</span>
+      <p>Achievements</p>
+      <h2 data-count="{{ achievements|length }}">{{ achievements|length }}</h2>
+      <small>Awards, hackathons &amp; certs</small>
+    </div>
+
+    <div class="stat-card">
+      <span>🚀</span>
+      <p>Track</p>
+      <h2>{{ student.branch or student.course }}</h2>
+      <small>{{ student.academic_year or 'Student Journey' }}</small>
+    </div>
+  </section>
+
+  <section class="module-grid-2">
+    <!-- ADD SKILL -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Add Skill to Track</h3>
+        <span>Live Mastery Meter</span>
+      </div>
+
+      <form action="{{ url_for('add_skill') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Skill Name *</label>
+          <input name="name" placeholder="e.g. Python, System Design, Figma" required />
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select name="category">
+            <option>Technical</option>
+            <option>Programming</option>
+            <option>Design</option>
+            <option>Research</option>
+            <option>Communication</option>
+            <option>Tools</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Initial Proficiency (0–100%)</label>
+          <input type="number" min="0" max="100" name="proficiency" value="45" />
+        </div>
+        <div class="field-group">
+          <label>Target Level</label>
+          <select name="target_level">
+            <option>Intermediate</option>
+            <option selected>Advanced</option>
+            <option>Expert</option>
+          </select>
+        </div>
+        <div class="field-group full-span">
+          <label>Learning Resources / Notes</label>
+          <input name="notes" placeholder="Courses, books, practice plan..." />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Add Skill</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ADD ACHIEVEMENT -->
+    <div class="panel">
+      <div class="panel-heading">
+        <h3>Record Achievement / Certificate</h3>
+        <span>Portfolio Highlights</span>
+      </div>
+
+      <form action="{{ url_for('add_achievement') }}" method="POST" class="module-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field-group">
+          <label>Title *</label>
+          <input name="title" placeholder="e.g. Smart India Hackathon Finalist" required />
+        </div>
+        <div class="field-group">
+          <label>Issuer / Organization</label>
+          <input name="issuer" placeholder="e.g. Ministry of Education / Coursera" />
+        </div>
+        <div class="field-group">
+          <label>Category</label>
+          <select name="category">
+            <option>Academic</option>
+            <option>Hackathon</option>
+            <option>Certification</option>
+            <option>Sports</option>
+            <option>Leadership</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Date</label>
+          <input type="date" name="achieved_date" />
+        </div>
+        <div class="field-group full-span">
+          <label>Credential / Proof URL (https://...)</label>
+          <input type="url" name="credential_url" placeholder="https://..." />
+        </div>
+        <div class="field-group full-span">
+          <label>Description</label>
+          <input name="description" placeholder="Short summary of impact or rank" />
+        </div>
+        <div class="full-span">
+          <button type="submit" class="btn-primary" style="width:100%;">+ Save Achievement</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- SKILLS LIST -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Skills Progress</h3>
+      <span>Drag sliders to save progress automatically</span>
+    </div>
+
+    <div class="module-grid-2" style="margin-top: 12px;">
+      {% for s in skills %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>{{ s.name }}</strong>
+              <span class="pill">{{ s.category }}</span>
+              <span class="pill cyan">Target: {{ s.target_level }}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong class="skill-pct-label" style="font-size:13px; color:#38bdf8;">{{ s.proficiency }}%</strong>
+              <form action="{{ url_for('delete_skill', skill_id=s.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete skill">✕</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" data-pct="{{ s.proficiency }}"></div>
+          </div>
+
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value="{{ s.proficiency }}"
+            class="skill-range-input"
+            data-skill-id="{{ s.id }}"
+            data-csrf="{{ csrf_token() }}"
+          />
+          {% if s.notes %}<small class="muted">{{ s.notes }}</small>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="grid-column:1 / -1;">No skills added yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ACHIEVEMENTS LIST -->
+  <section class="panel" style="margin-top: 22px;">
+    <div class="panel-heading">
+      <h3>Achievements &amp; Certificates</h3>
+      <span>{{ achievements|length }} recorded</span>
+    </div>
+
+    <div class="item-list">
+      {% for a in achievements %}
+        <div class="item-card">
+          <div class="item-row">
+            <div>
+              <strong>🏆 {{ a.title }}</strong>
+              <span class="pill green">{{ a.category }}</span>
+              {% if a.issuer %}<small class="muted"> · {{ a.issuer }}</small>{% endif %}
+              {% if a.achieved_date %}<small class="muted"> · {{ a.achieved_date }}</small>{% endif %}
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              {% if a.credential_url %}
+                <a href="{{ a.credential_url }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">Verify ↗</a>
+              {% endif %}
+              <form action="{{ url_for('delete_achievement', achievement_id=a.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn-danger-sm" title="Delete achievement">✕</button>
+              </form>
+            </div>
+          </div>
+          {% if a.description %}<p class="muted" style="font-size:13px;">{{ a.description }}</p>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty-state">No achievements logged yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}
