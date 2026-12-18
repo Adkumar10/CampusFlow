@@ -1,17 +1,40 @@
+
+# Python virtual environments
 .venv/
+venv/
+
+# Python cache files
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Local application data
 instance/
 user_data/
 backups/
+
+# User uploads
 static/uploads/*
 !static/uploads/.gitkeep
-.pytest_cache/
-# macOS
-.DS_Store
 
-# SQLite database files
+# SQLite databases
 *.db
 *.sqlite
 *.sqlite3
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
