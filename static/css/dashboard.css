@@ -849,9 +849,11 @@ body::after {
 }
 
 .handwriting-accent {
-  font-family: "Caveat", cursive;
-  font-size: 18px;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
   color: #93c5fd;
   display: inline-block;
 }
@@ -869,14 +871,20 @@ body::after {
 }
 
 .goal-heading {
-  margin: 4px 0 6px;
+  margin: 5px 0 8px;
+  font-family: inherit;
   font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.4px;
+  color: #f8fafc;
 }
 
 .goal-subtitle {
   margin: 0;
+  font-family: inherit;
   font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.7;
   color: #94a3b8;
   display: flex;
   align-items: center;
