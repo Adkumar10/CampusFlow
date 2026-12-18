@@ -8,7 +8,9 @@ A student workspace designed to bring the many moving parts of university life t
 
 ## 🌐 Live Demo
 
-🚀 **Live demo coming soon!** CampusFlow is being prepared for public deployment.
+🚀 **[Click here to explore CampusFlow](https://campusflow-ozwi.onrender.com)**
+
+Experience a unified workspace for academics, productivity, career preparation and student life.
 
 ---
 
